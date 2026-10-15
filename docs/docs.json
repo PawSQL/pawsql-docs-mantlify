@@ -100,8 +100,8 @@
                     "expanded": true,
                     "pages": [
                       "user-guide/installation/pawsql-cloud",
-                      "user-guide/installation/pawsql-server",
-                      "user-guide/installation/ide-plugins",
+                      "user-guide/installation/community",
+                      "user-guide/installation/enterprise",
                       "user-guide/installation/authentication",
                       "user-guide/installation/verify-installation"
                     ],
@@ -182,9 +182,10 @@
                   {
                     "group": "开发工具集成",
                     "pages": [
+                      "user-guide/dev-tools/ide-plugins",
                       "user-guide/dev-tools/dbeaver",
-                      "user-guide/dev-tools/jetbrains",
                       "user-guide/dev-tools/datagrip",
+                      "user-guide/dev-tools/jetbrains",
                       "user-guide/dev-tools/vscode",
                       "user-guide/dev-tools/mcp"
                     ],
@@ -364,8 +365,8 @@
                     "expanded": true,
                     "pages": [
                       "en/user-guide/installation/pawsql-cloud",
-                      "en/user-guide/installation/pawsql-server",
-                      "en/user-guide/installation/ide-plugins",
+                      "en/user-guide/installation/community",
+                      "en/user-guide/installation/enterprise",
                       "en/user-guide/installation/authentication",
                       "en/user-guide/installation/verify-installation"
                     ],
@@ -446,9 +447,10 @@
                   {
                     "group": "Developer Tool Integration",
                     "pages": [
+                      "en/user-guide/dev-tools/ide-plugins",
                       "en/user-guide/dev-tools/dbeaver",
-                      "en/user-guide/dev-tools/jetbrains",
                       "en/user-guide/dev-tools/datagrip",
+                      "en/user-guide/dev-tools/jetbrains",
                       "en/user-guide/dev-tools/vscode",
                       "en/user-guide/dev-tools/mcp"
                     ],

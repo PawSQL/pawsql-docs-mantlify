@@ -1,0 +1,113 @@
+---
+id: en-user-guide-installation-community
+title: PawSQL Community Edition
+description: Deploy PawSQL Community Edition with Docker for free, self-hosted SQL optimization and review, including image activation and access verification.
+type: guide
+subtype: installation
+layout: detail
+product: pawsql
+status: published
+language: en
+translationKey: user-guide-installation-community
+localeOf: user-guide-installation-community
+sections:
+  goal: "Goal"
+  prerequisites: "Prerequisites"
+  steps: "Deployment steps"
+  expectedResult: "Expected result"
+  verification: "Start and access"
+---
+
+PawSQL Community Edition is designed for individual users and small teams, offering a free private deployment that runs locally or in a private cloud for SQL optimization and performance validation. The Community edition supports Docker or binary deployment; this page uses Docker as the example.
+
+This page covers **PawSQL Community Edition** (free and self-hosted); for a licensed enterprise deployment, see [PawSQL Enterprise Edition](/en/user-guide/installation/enterprise).
+
+<Note>
+The Community edition provides 600 optimization runs per individual user per month, and supports MySQL and PostgreSQL databases.
+</Note>
+
+## Goal
+
+Deploy PawSQL Community Edition with Docker on a local host or private cloud, activate the image, and open the web console in a browser.
+
+## Prerequisites
+
+- A Linux or Windows host with at least 4 GB of memory and 2 CPU cores.
+- Docker installed.
+- An email address that can receive the activation message.
+
+## Deployment steps
+
+<Steps>
+  <Step title="Pull the image">
+    Run `docker pull pawsql/pawsql-ce:latest` to pull the latest Community edition image.
+  </Step>
+  <Step title="Get an activation code">
+    Open http://pawsql.com/ce-activate to obtain an activation code and email.
+  </Step>
+  <Step title="Start the container">
+    Run the container with the activation code, activation email, and service URL.
+  </Step>
+</Steps>
+
+Start the container:
+
+```bash
+docker run -d --name pawsql-ce \
+  -e activation_code=<yourCode> \
+  -e activation_email=<yourEmail> \
+  -e service_url=http://localhost:8080 \
+  -p 8080:80 pawsql/pawsql-ce:latest
+```
+
+- `activation_code` and `activation_email` come from the activation page.
+- `service_url` is the address used to reach the Community edition. For local use, set `http://localhost:8080`; otherwise, set the actual reachable address.
+
+## Start and access
+
+Once the container is running, open the `service_url` in a browser (for local use, http://localhost:8080) to use the Community edition for SQL optimization.
+
+## Expected result
+
+- The container is running.
+- The web console opens in a browser.
+- You can submit SQL and review optimization results.
+
+## Capabilities and quota
+
+The Community edition shares the same SQL optimization and SQL review core as the Enterprise edition:
+
+- Query rewrite and optimization, including predicate pushdown, projection pushdown, subquery decorrelation, and query folding.
+- Intelligent index recommendations with redundant-index detection and merge suggestions.
+- Automated performance validation with execution-plan comparison and baseline testing.
+
+The Community edition supports MySQL and PostgreSQL databases, and integrates with JetBrains IDEs (IntelliJ IDEA, DataGrip, and others) and Visual Studio Code.
+
+## License and usage limits
+
+The Community edition is free for non-commercial, non-production use, as set out in the [Community Edition Software License Agreement](/legal/community-license) (Chinese only):
+
+- Individual developers may use it for learning, testing, and non-profit projects.
+- Teams of up to 5 people may use it for non-production evaluation such as proof of concept and internal testing.
+- Enterprise users are limited to 30 days of internal evaluation and must not use it in production.
+- The Community edition has usage limits such as the number of optimization runs and concurrent tasks.
+
+For production, scaled deployment, or commercial use, upgrade to the [PawSQL Enterprise edition](https://www.pawsql.com/pricing).
+
+## Troubleshooting
+
+| Symptom | Check first |
+| --- | --- |
+| Container fails to start | Whether Docker is running, port 8080 is free, and the activation code is valid |
+| Browser cannot connect | Whether the container is running, whether `service_url` matches the reachable address, and whether the port mapping is correct |
+| Activation fails | Whether the activation code and email match and have not expired |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Install IDE extensions" href="/en/user-guide/dev-tools/ide-plugins" />
+  <Card title="Authentication" href="/en/user-guide/installation/authentication" />
+  <Card title="PawSQL Enterprise Edition" href="/en/user-guide/installation/enterprise" />
+</CardGroup>
+
+For more Community edition information, see the [PawSQL community](https://www.pawsql.com/community).

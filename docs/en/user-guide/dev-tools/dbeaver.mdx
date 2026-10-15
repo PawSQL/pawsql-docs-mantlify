@@ -1,7 +1,7 @@
 ---
 id: en-user-guide-dev-tools-dbeaver
 title: Review SQL Before Execution in DBeaver
-description: Configure PawSQL Client for DBeaver to perform static review, enforce risk thresholds, and show actionable findings before SQL runs.
+description: Configure PawSQL for DBeaver to perform static review, enforce risk thresholds, and show actionable findings before SQL runs.
 type: guide
 subtype: integration
 layout: detail
@@ -17,7 +17,7 @@ sections:
   verification: Verification
 ---
 
-PawSQL Client for DBeaver inserts a review step into the SQL execution path. Before DBeaver sends a statement to the database, the extension requests a static PawSQL review and uses the configured mode and severity threshold to decide whether to proceed, request confirmation, or stop.
+PawSQL for DBeaver inserts a review step into the SQL execution path. Before DBeaver sends a statement to the database, the extension requests a static PawSQL review and uses the configured mode and severity threshold to decide whether to proceed, request confirmation, or stop.
 
 ```mermaid
 flowchart TD
@@ -49,7 +49,7 @@ flowchart TD
 
 ## Install the extension
 
-Install PawSQL for DBeaver from a software repository; see [Install IDE Extensions](/en/user-guide/installation/ide-plugins) for steps. After installation, confirm that **PawSQL Client** settings appear under Preferences.
+Install PawSQL for DBeaver from a software repository; see [Install IDE Extensions](/en/user-guide/dev-tools/ide-plugins) for steps. After installation, confirm that **PawSQL Client** settings appear under Preferences.
 
 <Note>
 Installation entry points and compatible versions can change with DBeaver and PawSQL releases. Follow the instructions shipped with the extension package you are installing.
