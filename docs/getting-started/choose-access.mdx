@@ -25,8 +25,8 @@ PawSQL 可以运行在公网服务或企业私有环境中，并通过 Web、IDE
 | 如果你希望…… | 推荐方式 | 下一步 |
 | --- | --- | --- |
 | 尽快完成第一次 SQL 优化 | PawSQL Cloud + Web 控制台 | [开始快速体验](/getting-started/quickstart) |
-| 在 DBeaver、IntelliJ IDEA、DataGrip 或 VS Code 中优化 SQL | PawSQL Cloud 或私有部署 + IDE 插件 | [安装 IDE 插件](/user-guide/installation/ide-plugins) |
-| SQL、DDL 和数据库元数据不离开企业网络 | 私有部署 + Web 或 IDE | [准备私有部署](/user-guide/installation/pawsql-server) |
+| 在 DBeaver、IntelliJ IDEA、DataGrip 或 VS Code 中优化 SQL | PawSQL Cloud 或私有部署 + IDE 插件 | [安装 IDE 插件](/user-guide/dev-tools/ide-plugins) |
+| SQL、DDL 和数据库元数据不离开企业网络 | 私有部署 + Web 或 IDE | [准备私有部署](/user-guide/installation) |
 | 在代码提交或发布阶段检查 SQL | Cloud 或私有部署 + API/Webhook | [接入 CI/CD](/use-cases/sql-quality-gate-cicd) |
 | 在 AI 编程助手中调用 SQL 优化能力 | Cloud 或私有部署 + MCP | [使用 PawSQL MCP](/user-guide/dev-tools/mcp) |
 | 集中发现和治理生产慢 SQL | 私有部署 + 性能巡检 | [了解生产慢 SQL 治理](/use-cases/slow-sql-optimization) |
@@ -80,6 +80,8 @@ PawSQL Cloud 更适合以下情况：
 - 需要连接生产或准生产数据库；
 - 需要接入企业统一认证、审批、CI/CD 或内部研发平台；
 - 需要集中管理多个团队、数据库实例和审核规范。
+
+私有部署分为两个版本：**社区版**（免费、自托管）和**企业版**（需要 License）。安装方式分别见 [PawSQL 社区版](/user-guide/installation/community) 与 [PawSQL 企业版](/user-guide/installation/enterprise)。
 
 私有部署前通常需要确认服务器资源、操作系统、网络访问、数据库连通性、身份认证和产品授权。具体要求以对应交付版本为准。
 

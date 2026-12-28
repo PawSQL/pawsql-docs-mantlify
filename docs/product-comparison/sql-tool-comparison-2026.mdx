@@ -1,0 +1,341 @@
+---
+id: blog-sql-tool-comparison-2026
+title: 2026 年 SQL 审核与优化工具怎么选？13 款主流产品对比
+description: 按 SQL 治理基础能力、方向核心能力矩阵与交付属性，对比 SQLE、DBdoctor、EverSQL、SQM、Bytebase 等 13 款 SQL 审核与优化工具，并给出选型建议。
+type: article
+subtype: blog
+layout: detail
+category: product-comparison
+status: published
+language: zh
+translationKey: blog-sql-tool-comparison-2026
+product: pawsql
+authors:
+- pawsql
+owners:
+- pawsql
+lastReviewed: 2026-12-28
+tags:
+- 工具选型
+- SQL审核
+- SQL优化
+- SQL治理
+- SQL诊断
+- 性能验证
+---
+
+## 结论先行（TL;DR）
+
+**一句话结论**：SQL 审核与优化工具需要按 **SQL 审核与治理、自动 SQL 优化、性能诊断与慢 SQL 治理** 三个方向分别评估；先过 SQL 治理基础能力，再看方向核心能力与交付/采购属性。
+
+- **市场按三个方向划分**：多数产品只覆盖其中一个方向，跨方向能力差异很大，不能只用一张功能表横向排名。
+- **选型分两个阶段**：先用 SQL 治理基础能力（数据源与方言、解析与语义、上下文与元数据、输入与工作负载、治理对象、结果可解释性）筛选，再看对应方向的核心能力矩阵，最后结合部署、许可与费用等交付/采购属性判断。
+- **各方向优先关注**：审核治理看 **PawSQL、SQLE、Bytebase、SQM、DBdoctor**；自动优化看 **PawSQL、EverSQL（Aiven）、pganalyze**；性能诊断与慢 SQL 治理看 **PawSQL、DBdoctor、腾讯云 DBbrain、阿里云 DAS**。
+- **开源与云平台**：开源/轻量替代可看 **Yearning、Archery、SOAR、SQLAdvisor**；单一云平台内可看 **DBbrain、DAS、DMS**；PawSQL 还提供免费社区版。
+- **不要只看数据库数量**：同类产品在治理基础能力、方向核心能力、验证闭环与交付/采购属性上的差异往往更关键。
+
+### 30 秒选型
+
+| 场景 / 约束 | 优先关注 |
+|---|---|
+| 国内企业 SQL 审核与治理 | PawSQL、SQLE、Bytebase、SQM、DBdoctor |
+| 自动 SQL 优化与开发者自助 | PawSQL（Web 在线入口 / IDE 插件）、EverSQL / Aiven；PostgreSQL 专项看 pganalyze |
+| 性能诊断与慢 SQL 治理 | PawSQL、DBdoctor、腾讯云 DBbrain、阿里云 DAS |
+| 必须私有化或数据不出内网 | PawSQL、SQLE、Bytebase、SQM、DBdoctor、Yearning、Archery 等（按数据库与审批需求筛选） |
+| 需要审核、重写、索引与效果验证闭环 | PawSQL、DBdoctor；其他工具按方向矩阵核对 |
+| 单一云平台内运维与优化 | PawSQL（跨云/私有化）；腾讯云 DBbrain；阿里云 DAS、DMS |
+| 免费、开源或轻量替代 | PawSQL（含免费社区版）；Yearning、Archery、SOAR、SQLAdvisor |
+
+> 对比口径：本文覆盖 13 款竞品，并将 PawSQL 纳入各方向对比；非性能排名。信息采集截止 2026-12-23；`✔` 表示官方明确支持，`△` 表示部分支持或依赖条件，`不支持` 表示官方页面未见依据或明确不支持。
+
+## 1. 为什么需要这份选型指南
+
+SQL 工具市场品类混杂：有开源的工单审核平台、有商业的自动优化引擎、有云厂商自带的数据库自治服务，也有只做索引建议的小工具。它们经常被放在同一张“SQL 工具”清单里，但解决的问题并不相同。
+
+常见的选型误区是只看“支持多少种数据库”，忽略更关键的问题：
+
+- 工具能否理解目标数据库的 SQL 方言、对象与上下文元数据？
+- 审核发现问题之后，能不能给出**语义等价的改写 SQL**？
+- 能不能基于 SQL 或工作负载给出**索引方案**？
+- 给出的优化建议，能不能**验证真的有效**？
+- 审核和优化能力能否嵌入现有的**研发流程、CI/CD 和云上运维体系**？
+
+本文回答三个问题：市场上有哪些主要工具、它们如何按 SQL 治理能力归类、不同场景该优先考虑谁。
+
+## 2. 选型框架与信息口径
+
+### 2.1 对比范围与工具分组
+
+本文按**产品能力与目标场景的重合度**选取 13 款竞品：SQL 审核治理 6 款、SQL 自动优化与索引建议 4 款、性能诊断与慢 SQL 治理 3 款。入选不代表排名或推荐；通用数据库客户端（如 DbVisualizer）不属于同一品类，未纳入对比。PawSQL 单列且不计入 13 款竞品，并在各方向选型建议中作为核心候选参与对比。
+
+### 2.2 SQL 治理基础能力
+
+所有 SQL 治理工具都需要先过这六类共享基础能力。它们关注 SQL 治理领域本身，而不是部署、认证等通用软件属性：
+
+| 基础能力类别 | 看什么 | 为什么是共享基础 |
+|---|---|---|
+| 数据源与 SQL 方言覆盖 | 引擎/版本/模式；DDL/DML/查询、视图、存储过程、动态 SQL；在线与离线差异 | 所有治理任务首先要能理解目标数据库的 SQL |
+| SQL 解析与语义理解 | SQL 解析、AST/语义分析、规范化/参数化、SQL 指纹；复杂 SQL 与多语句支持 | 决定规则命中、改写等价性和指纹归并的质量 |
+| SQL 上下文与元数据获取 | 表/索引/视图、统计信息、数据分布、执行计划；DDL/元数据导入 | 缺少上下文会导致审核误报，优化方案也难以落地 |
+| 输入形态与工作负载覆盖 | 单条 SQL、批量/脚本/文件、慢日志/审计日志、ORM/MyBatis、DDL | 决定工具能否接入开发、发布与生产治理场景 |
+| SQL 治理对象模型 | 工作空间/项目/环境、工单/任务、规则模板与级别、白名单/例外、历史追踪 | 决定能力能否沉淀为可管理的治理流程 |
+| 结果可解释性与可操作性 | 问题位置、触发原因、修复建议、正反示例/文档链接；可执行 SQL/索引 DDL/回滚；结果追溯 | 决定问题能否被理解与修复，而不只是“报错” |
+
+### 2.3 方向核心能力模型
+
+在共享基础之上，三个方向使用各自的核心能力维度（具体对比见第 5 节）：
+
+| 方向 | 核心能力维度 |
+|---|---|
+| SQL 审核与治理 | 规则体系与审核深度、数据库覆盖、工单/审批、CI/CD 与 IDE 集成、附带优化能力 |
+| 自动 SQL 优化与索引 | 输入方式与上下文、SQL 重写、索引推荐、执行计划分析、性能验证 |
+| 性能诊断与慢 SQL 治理 | 平台与生态、数据库覆盖、诊断/慢 SQL、SQL 优化与索引、审计/安全、流程与集成 |
+
+“可连接 → 可审核 → 可重写 → 可推荐索引 → 可验证效果”五层能力在这里作为**自动优化方向的核心能力参考**，不再要求所有方向共用；仅展示执行计划或给出“验证步骤建议”不等于自动验证效果，“可验证效果”要求对比优化前后的执行计划或代价。
+
+### 2.4 交付与采购属性、证据符号与信息口径
+
+**交付与采购属性**用于回答“能否采购、部署和长期使用”，不作为 SQL 治理基础能力：部署形态与数据边界、许可与版本边界、免费额度/试用/价格、运维与灾备要求、厂商或项目的活跃度与维护状态。
+
+- **证据符号**：`✔` 官方明确支持；`△` 部分支持或依赖条件；`不支持` 表示官方页面未见依据或明确不支持。
+- **来源**：仅采用官网、官方文档、GitHub 仓库等可核查来源；信息采集截止日期为 **2026-12-23**。
+- **时效性**：部分产品公开信息时效有限，例如 SQM 的官方资料来自 2022 年新闻稿；EverSQL 的免费工具处于 Aiven 的 Early Availability 阶段；Yearning v4 发布于 2026-12-22。相关条目已注明，具体以官方最新页面为准。
+
+## 3. 工具速览
+
+以下 13 款竞品按三个方向列出；PawSQL 单列且不计入 13 款竞品，并在各方向选型建议中作为核心候选参与对比。
+
+### 3.1 PawSQL
+
+PawSQL 是 SQL 工程与治理平台，覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理；支持 20+ 种数据库、Cloud 与私有部署，以及 IDE、CI/CD、API、MCP 集成；另提供免费社区版。PawSQL 在所有方向的选型中作为核心候选参与对比。
+
+### 3.2 企业 SQL 审核与治理
+
+- **SQLE（爱可生）**：多数据库 SQL 质量管理平台，覆盖开发、测试、上线发布、生产运行阶段。官方 README 称内置规则库超 1000 条，但功能对比页按数据源分别列出规则数（如 MySQL 176、PostgreSQL 72、SQL Server 24），该数字更接近多数据源累计口径；支持自定义规则，社区版仅支持 MySQL，其他数据源主要在企业版。提供自定义审批流程、IDEA/Eclipse 插件、DevOps 流水线集成与 OpenAPI。
+- **SQM（云和恩墨）**：SQL 质量管控平台，强调把 SQL 质量管控前置到开发测试阶段，支持静态 SQL 与实时运行 SQL 的审核以及优化建议。其公开参数以 2022 年官方新闻稿口径为准。
+- **Bytebase**：数据库变更治理与 SQL 审核平台。官方称内置 100+ 条规则，覆盖 PostgreSQL、MySQL、SQL Server、Oracle 等 20+ 引擎；支持自托管与 Cloud，提供风险分级审批、CI 集成、Terraform、API 与 MCP。
+- **Yearning**：开源数据库变更治理与 SQL 审核平台（AGPL-3.0-or-later + 商业许可）。2026-12-22 发布的 v4 重构为 Go + React 架构，支持 MySQL、PostgreSQL、TiDB、OceanBase、PolarDB，提供 AI SQL 预检、性能诊断、多阶段审批、执行与回滚；更早的 v3 以 MySQL 为主。
+- **Archery**：开源 SQL 审核查询平台（Apache-2.0）。审核能力按数据库类型不同：MySQL、MariaDB、Oracle、MongoDB、ClickHouse、TDengine 支持审核，PostgreSQL 等仅支持查询/执行；SQL 优化和索引优化依赖 SOAR、SQLAdvisor 等组件的集成。
+- **阿里云 DMS**：数据管理平台（DMS 5.0）。SQL 审核工单支持 RDS MySQL、PolarDB、AnalyticDB MySQL、OceanBase、Oracle 等；审核结果包含必须改进、潜在问题、建议改进与索引推荐，并支持工单审批流程。
+
+### 3.3 SQL 自动优化与索引建议
+
+- **EverSQL**：现已并入 Aiven。官网当前指向 Aiven SQL Query Optimizer——面向 PostgreSQL 与 MySQL，处于 Early Availability 免费阶段，提供索引与 SQL 重写建议，并支持 JetBrains 与 VS Code 插件；使用方式为手动上传 SQL 与元数据，不直接连接数据库。需要连库持续监控的场景可了解 Aiven AI Database Optimizer（30 天免费试用）。
+- **pganalyze**：仅面向 PostgreSQL 的性能分析与调优顾问，覆盖 Query Advisor、Index Advisor、VACUUM Advisor 等。Indexing Engine 基于 `pg_stat_statements` 采集的查询工作负载进行索引推荐，并进行 What-If 假设索引代价分析。为商业产品，提供 14 天免费试用，Enterprise 支持自托管。
+- **SOAR（小米）**：SQL 优化与改写工具，仅支持 MySQL 语法族。支持启发式语句优化、多列索引优化、EXPLAIN 解读、SQL 改写与指纹/美化。Apache-2.0 许可，仓库最后 push 为 2023-12-15。
+- **SQLAdvisor（美团点评）**：基于 MySQL 原生词法解析，根据 where 条件、聚合条件与多表 Join 关系给出索引优化建议。GPL-2.0 许可，仓库最后 push 为 2023-10-08。
+
+### 3.4 性能诊断与慢 SQL 治理
+
+- **DBdoctor（聚好看）**：定位数据库性能诊断、SQL 治理与数据安全平台。官网强调 eBPF 内核透视、外置 Cost 优化器、SQL 性能审核、慢 SQL 闭环与大模型 SQL 改写，并称适配 20 余款数据库。提供免费版与私有化企业版。
+- **腾讯云 DBbrain**：面向腾讯云数据库的智能诊断与优化服务。功能列表覆盖 MySQL、TDSQL-C、TDSQL MySQL、MariaDB、MongoDB、PostgreSQL、SQL Server、自建 MySQL 等；SQL 优化页提供优化建议、可视化执行计划以及优化前后的执行计划与代价对比。合规审计仅 MySQL 支持。
+- **阿里云 DAS**：数据库自治服务，支持阿里云托管的 RDS、PolarDB、MyBase 等数据库，以及 ECS 自建和其他云上的 MySQL、PostgreSQL、Redis、MongoDB。提供自动 SQL 优化（问题 SQL 识别、索引建议、部分引擎支持自动创建索引）、SQL 洞察与安全审计；功能矩阵中列有 SQL Review（部分引擎）。
+
+## 4. 第一阶段：基础筛选
+
+先过基础：总览速查表回答部署形态、许可与适用场景；SQL 治理基础能力对照表回答工具是否覆盖你的 SQL 场景。符号说明：`✔` 官方明确支持；`△` 部分支持或依赖条件；`不支持` = 官方页面未见依据或明确不支持。
+
+### 4.1 总览速查表
+
+| 工具 | 方向 | 定位 | 部署形态 | 许可 / 免费入口 | 覆盖数据库（简述） | 适用场景 |
+|---|---|---|---|---|---|---|
+| **PawSQL** | 审核治理 + 自动优化 + 性能验证 | SQL 工程与治理平台 | Cloud + 私有部署（企业版 License），另提供免费社区版 | 商业；另提供免费社区版 | 20+ 种数据库 | 审核、重写、索引推荐、性能验证与生产治理的一体化 |
+| **SQLE** | SQL 审核与治理 | 多数据库 SQL 质量管理平台 | 私有部署 | MPL-2.0 社区版；专业版/企业版商业 | 社区版仅 MySQL；企业版覆盖 Oracle、SQL Server、DB2、PostgreSQL、国产/分布式数据库等 | 多数据库审核、审批流程、DevOps 集成 |
+| **DBdoctor** | 性能诊断与慢 SQL 治理 + SQL 审核治理 | 数据库性能诊断、SQL 治理与数据安全平台 | 私有化 + 在线试用 | 免费版；企业版免费试用 | 20+ 数据库 | 性能诊断、慢 SQL 闭环、SQL 审核与改写 |
+| **SQM** | SQL 审核与治理 | SQL 质量管控平台 | 私有化 | 商业（版本/授权以官方为准） | 十余种（2022 官方口径） | 企业 SQL 质量管控与工单管理 |
+| **Bytebase** | SQL 审核与治理 | 数据库变更治理与 SQL 审核平台 | 自托管（Docker/K8s）+ Cloud | 核心 MIT Expat + 企业许可；Free：≤20 seats / 10 实例 | 25+ 引擎 | 变更治理、风险分级审批、CI 集成 |
+| **Yearning** | SQL 审核与治理 | AI 驱动的数据库变更治理与 SQL 审核平台 | 私有化 | AGPL-3.0-or-later + 商业许可；v4.0.0 | MySQL、PostgreSQL、TiDB、OceanBase、PolarDB | 工单审核、多阶段审批、查询治理 |
+| **Archery** | SQL 审核与治理 | SQL 审核查询平台 | 私有化 | Apache-2.0；v1.14.0 | 审核支持部分引擎（MySQL/MariaDB/Oracle/MongoDB/ClickHouse/TDengine） | 轻量审核查询、慢日志与运维入口 |
+| **EverSQL** | SQL 自动优化 | PostgreSQL/MySQL 自动化 SQL 优化 | SaaS（Aiven 平台） | Aiven SQL Query Optimizer 免费（Early Availability） | PostgreSQL、MySQL | 开发者单条 SQL 自助优化、索引与重写建议 |
+| **pganalyze** | SQL 自动优化 + 性能诊断 | PostgreSQL 性能分析与调优顾问 | SaaS + Enterprise Server 自托管 | 商业；14 天免费试用 | 仅 PostgreSQL | PostgreSQL 工作负载级索引顾问与性能分析 |
+| **SOAR** | SQL 自动优化 | SQL 优化与改写工具 | 自托管 | Apache-2.0；最后 push 2023-12-15 | 仅 MySQL 语法族 | MySQL 改写、索引优化、EXPLAIN 解读 |
+| **SQLAdvisor** | SQL 自动优化 | MySQL 索引优化建议工具 | 自托管 | GPL-2.0；最后 push 2023-10-08 | 仅 MySQL | 单点 MySQL 索引建议 |
+| **DBbrain** | 性能诊断与慢 SQL 治理 + SQL 优化 | 数据库智能管家（诊断优化 + 审计） | 腾讯云 SaaS | 商业（计费以官方为准） | 腾讯云多款数据库 + 自建 MySQL | 腾讯云内慢 SQL、SQL 优化与合规审计 |
+| **DAS** | 性能诊断与慢 SQL 治理 + SQL 优化 | 数据库自治服务 | 阿里云 SaaS | 商业（计费以官方为准） | 阿里云数据库 + ECS/其他云 MySQL、PG、Redis、MongoDB | 阿里云内自动 SQL 优化、索引建议、SQL 洞察 |
+| **DMS** | SQL 审核与治理 | 数据管理平台（SQL 审核 + 变更） | 阿里云 DMS 5.0（私有化以官方为准） | 商业（计费以官方为准） | 审核覆盖 9 类数据库/引擎 | 阿里云内审核工单、审批与上线质量控制 |
+
+### 4.2 SQL 治理基础能力对照表
+
+| 工具 | 数据源与 SQL 方言覆盖 | SQL 解析与语义理解 | SQL 上下文与元数据获取 | 输入形态与工作负载覆盖 | SQL 治理对象模型 | 结果可解释性与可操作性 |
+|---|---|---|---|---|---|---|
+| **PawSQL** | ✔ 20+ 种数据库；含分布式/Hive 专项 | ✔ 统一解析 + 语义分析 + 数据库元数据 + 数据库专项规则 | ✔ 工作空间：连接数据库或上传/手工 DDL；表/索引/统计信息/执行计划 | ✔ SQL 文本、SQL 文件、数据库日志、MyBatis Mapper | ✔ 工作空间、审核工单、审批流（风险等级/多审核节点）、规则模板与历史记录 | ✔ 规则原因/修复建议/正反示例；SQL 位置与规则说明；重写与索引建议可执行 |
+| **SQLE** | ✔ 多数据库；社区版仅 MySQL，其他数据源在企业版 | ✔ SQL 分析、上下文关联审核、元数据检查 | ✔ 库表元数据与上下文；具体获取方式见官方文档 | ✔ SQL 文本/文件、MyBatis、会话/慢日志等多源采集 | ✔ 审核工单、自定义审批流程、上线/回滚、规则模板与白名单 | △ 审核报告、评分与修复建议；文档链接不支持 |
+| **Bytebase** | ✔ 25+ 引擎（MySQL、PG、Oracle、SQL Server、MongoDB、Snowflake 等） | △ lint + schema-aware 语义规则；解析/语义深度不支持 | ✔ 连接数据库与 Schema 元数据（语义规则依赖 schema） | △ SQL Editor、Git/CI 工件与变更工作流；批量日志/ORM 输入不支持 | ✔ 项目/环境、Issue/变更工单、风险分级审批、策略即代码 | ✔ 规则级别/范围可配置、评审记录留痕；改写/索引建议不支持 |
+| **SQM** | ✔ 十余种数据库（2022 官方口径） | ✔ SQL 解析引擎 + 专家引擎（2022 官方口径） | ✔ 数据字典/元数据；动态审核抓取执行计划（2022 官方口径） | ✔ 纯文本/MyBatis/压缩包静态审核；实时运行 SQL 动态审核 | ✔ 用户/平台配置、工单管理（2022 官方口径） | △ 审核结果 Top10/趋势/分布与优化建议；导出细节不支持 |
+| **DBdoctor** | ✔ 20+ 数据库（MySQL、PG、Oracle、SQL Server、国产/分布式、Redis、MongoDB 等） | ✔ SQL 性能审核、规则审核与根因分析（解析细节未公开） | ✔ eBPF 内核采集、实例监控、执行计划与慢 SQL | ✔ 实时抓取慢 SQL、按 SQL 指纹聚合；其他输入形态不支持 | △ SQL 变更/查询安全治理、工单（首页提及）；流程深度不支持 | ✔ 优化建议、Cost 优化器评估改写前后性能、锁可视化/根因分析 |
+| **Yearning** | ✔ MySQL/PG/TiDB/OceanBase/PolarDB（v4） | ✔ SQL 解析/指纹（TiDB Parser、pg_query）与 AI SQL Precheck（v4） | ✔ 数据源注册与元数据（v4 README）；具体上下文范围以官方为准 | △ 批量变更单/查询输入；日志/ORM 输入不支持 | ✔ 多阶段审批、冻结快照、工单、执行/回滚、查询授权、审计日志（v4） | ✔ AI 预检与性能诊断建议（根因、索引、改写、验证步骤）；审计留痕 |
+| **Archery** | ✔ 多库查询/执行；审核仅部分引擎（MySQL/MariaDB/Oracle/MongoDB/ClickHouse/TDengine）；PgSQL 无审核 | △ 依赖 goInception/SOAR 等组件；解析深度不支持 | ✔ 库表/实例元数据、慢日志（MySQL 为主） | ✔ SQL 查询/工单提交；慢日志解析（MySQL 为主） | ✔ 工单/查询/执行/备份/数据归档（README） | △ 审核/查询结果；修复建议依赖外部组件；文档链接不支持 |
+| **EverSQL / Aiven** | ✔ PostgreSQL、MySQL | 不支持（官方未公开解析/语义细节；称使用 AI 算法） | △ 手动上传 SQL 与元数据（免费在线工具）；AI Database Optimizer 可接数据库持续监控 | △ 单条 SQL + 元数据上传；批量/日志/ORM 输入不支持 | 不支持（定位为 SQL 优化工具，未见规则/工单/审批等治理对象） | △ 重写与索引建议及说明；位置/文档链接不支持 |
+| **pganalyze** | ✔ 仅 PostgreSQL | △ 分析 EXPLAIN/查询计划（Query Advisor）；解析细节未公开 | ✔ 接入数据库采集查询统计（pg_stat_statements）、EXPLAIN（auto_explain）与 Schema 统计 | △ 连接数据库持续采集工作负载；手动文件/日志输入不支持 | 不支持（定位为 PostgreSQL 性能监控与调优顾问） | ✔ Index Advisor、Query Advisor、VACUUM Advisor 建议与 What-If 分析 |
+| **SOAR** | ✔ 仅 MySQL 语法族 | △ 启发式优化、EXPLAIN 解读、自定义规则改写；语义深度不支持 | △ EXPLAIN 输入与 MySQL 环境分析；元数据获取细节不支持 | △ CLI 输入 SQL/EXPLAIN；批量/日志输入不支持 | 不支持（CLI 工具，未见治理对象模型） | △ 优化/改写建议与 EXPLAIN 解读；文档链接/位置不支持 |
+| **SQLAdvisor** | ✔ 仅 MySQL | △ 基于 MySQL 原生词法解析，分析 where/聚合/Join | △ 依赖 MySQL 表结构/词法解析；上下文细节不支持 | △ 输入 SQL、输出索引建议（CLI/库）；其他输入不支持 | 不支持 | △ 输出索引优化建议；其他不支持 |
+| **DBbrain** | ✔ 腾讯云多款数据库 + 自建 MySQL（按引擎支持不同） | 不支持（官方页面未公开解析/语义细节） | ✔ 实例监控、慢 SQL、执行计划与数据库巡检（腾讯云数据源） | ✔ 慢 SQL 分析；SQL 优化页可手动输入 SQL；批量输入细节不支持 | △ 审计/安全配置（合规审计仅 MySQL）；工单/审批模型不支持 | ✔ 优化建议、可视化执行计划、优化前后执行计划与 SQL 代价对比、健康报告 |
+| **DAS** | ✔ 阿里云数据库 + ECS/其他云 MySQL、PG、Redis、MongoDB（部分能力按引擎） | 不支持（官方页面未公开解析/语义细节） | ✔ SQL 洞察、慢 SQL、自动 SQL 优化所需统计与执行计划（DAS 自治采集） | ✔ 自动 SQL 优化、慢 SQL 分析、SQL 洞察（实例级）；手动批量输入不支持 | △ SQL 洞察、安全审计、SQL Review（部分引擎）；审批工单模型不支持 | ✔ 优化建议、索引建议、慢 SQL 诊断详情；特定 MySQL 引擎支持自动创建索引 |
+| **DMS** | ✔ SQL 审核支持 9 类数据库/引擎（RDS MySQL、PolarDB、Oracle、OceanBase 等） | △ SQL 解析与逐条审核（官方）；语义深度未公开 | ✔ 数据库实例/库表元数据（审核需库查询权限）；执行计划不支持 | ✔ SQL 文本/文件、iBatis/MyBatis XML、txt 上传 | ✔ SQL 审核工单、审批、安全规则、人工审核/例外标注 | ✔ 必须改进/潜在问题/建议改进 + 索引推荐；支持人工调整 SQL |
+
+## 5. 第二阶段：方向核心能力矩阵
+
+以下矩阵在共享基础能力之上，聚焦各方向差异化的核心能力；部署形态、许可与费用等交付与采购属性见 4.1 总览速查表与 2.4 节。符号沿用 4 节说明。
+
+### 5.1 方向核心能力矩阵一：SQL 审核与治理
+
+适用于审核治理类工具，PawSQL 同列对照。跨方向工具（如 DBdoctor、DMS、SQLE）只在这里展开审核与治理相关维度。
+
+| 工具 | 规则体系与审核深度 | 数据库覆盖 | 工单 / 审批 | CI/CD 与 IDE 集成 | 附带优化能力（改写 / 索引 / 验证） |
+|---|---|---|---|---|---|
+| **PawSQL** | ✔ 语法/规范/安全/性能审核；站内元数据 220 条审核规则 + 40 条优化规则；解析 + 语义分析 + 数据库专项规则，支持存储过程 | 20+ 种数据库（部分库/版本限制） | ✔ 审批流配置：风险等级门槛、提交复核、多审核节点、执行上线 | ✔ GitHub/GitLab/Coding 等 CI 连接器；DBeaver/IDEA/DataGrip/PyCharm/VS Code | ✔ 查询重写 + 智能索引推荐 + 自动化性能验证 + 执行计划分析 |
+| **SQLE** | ✔ README 称规则库超 1000 条（多数据源累计口径；功能对比页 MySQL 176 / PostgreSQL 72 / SQL Server 24 等）、自定义规则 | 多数据库；社区版仅 MySQL，其他数据源在企业版 | ✔ 自定义审批流程、上线、回滚 | ✔ IDEA/Eclipse 插件、DevOps 流水线、OpenAPI | △ 功能对比表列“SQL 合规重写”、索引优化建议；README 称支持执行计划对比（范围以官方为准） |
+| **Bytebase** | ✔ 100+ 规则、lint + 语义规则 + 策略审批 | 25+ 引擎 | ✔ 风险分级审批 | SQL Editor、GitHub/GitLab/Bitbucket CI、Terraform、API、MCP | 不支持（可标记缺失索引，非索引推荐） |
+| **SQM** | ✔ 解析 + 专家双引擎；静态与动态 SQL 审核（2022 官方口径） | 十余种（2022 官方口径） | ✔ 工单管理（2022 官方口径） | 旧资料称 IDEA 插件、Jenkins、OpenAPI（以官方最新资料为准） | 不支持（动态审核可抓取执行计划；无前后对比证据） |
+| **DBdoctor** | ✔ SQL 性能审核 + 规则审核 | 20+ 数据库 | △ 首页提及工单，流程深度未核实 | 不支持 | ✔ 大模型 SQL 改写、索引推荐、外置 Cost 优化器评估改写前后性能 |
+| **Yearning** | ✔ v4 AI SQL Precheck + 规则 | MySQL/PostgreSQL/TiDB/OceanBase/PolarDB（v4） | ✔ 多阶段审批、冻结快照、执行/回滚 | OpenAPI 3、SSE、Agent Skill（Claude Code/Codex CLI 等）、LDAP/OIDC | △ v4 性能诊断提供 SQL Rewrites / Index Recommendations / Verification Steps 建议，非自动前后对比 |
+| **Archery** | △ 仅部分引擎支持审核（MySQL/MariaDB/Oracle/MongoDB/ClickHouse/TDengine） | 查询/执行覆盖多库；PgSQL 无审核 | ✔ 工单执行 | 不支持 | △ 依赖 SOAR 做 SQL 优化/改写，依赖 SQLAdvisor 做索引优化 |
+| **DMS** | ✔ SQL 审核工单 + 安全规则 + 自定义 | 审核覆盖 9 类数据库/引擎 | ✔ 工单审批、DBA 复核 | 控制台（CI/CD 以官方为准） | △ 审核结果含索引推荐；提供优化建议，人工调整 SQL；改写/验证不支持 |
+
+### 5.2 方向核心能力矩阵二：自动 SQL 优化与索引
+
+适用于自动优化与索引建议类工具，PawSQL 同列对照。该方向把“执行计划分析”和“性能验证”合并为一列，并区分二者。
+
+| 工具 | 输入方式与上下文 | 支持数据库 | SQL 重写 | 索引推荐 | 执行计划 / 性能验证 |
+|---|---|---|---|---|---|
+| **PawSQL** | 工作空间（连接数据库 / 上传 DDL / 手工 DDL）；输入 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper | 20+ 种数据库 | ✔ 查询重写优化，生成可执行优化 SQL | ✔ 智能索引推荐（候选生成、筛选、模拟、验证、存量索引检查） | ✔ 执行计划分析与可视化；✔ 自动化性能验证（执行计划 + Cost 对比） |
+| **EverSQL / Aiven** | 免费在线工具手动上传 SQL + 元数据，不直接连库；AI Database Optimizer 可接数据库并持续监控 | PostgreSQL、MySQL | ✔ SQL rewrite recommendation | ✔ Index recommendation；官网另提冗余索引删除、模式优化 | 不支持（官方页面未见执行计划分析或前后对比验证说明） |
+| **pganalyze** | 接入数据库，采集查询统计与执行计划（pg_stat_statements、auto_explain） | 仅 PostgreSQL | 不支持 | ✔ Indexing Engine / Index Advisor（工作负载级；What-If 假设索引分析） | ✔ EXPLAIN 计划分析（Query Advisor）；△ What-If 假设索引代价估算，非真实执行前后对比 |
+| **SOAR** | CLI / 服务；输入 SQL、EXPLAIN | 仅 MySQL 语法族 | ✔ 自定义规则 SQL 改写 | ✔ 多列索引优化 | △ EXPLAIN 解读（非前后对比验证） |
+| **SQLAdvisor** | CLI / 库；输入 SQL | 仅 MySQL | 不支持 | ✔ 仅索引建议 | 不支持 |
+
+### 5.3 方向核心能力矩阵三：性能诊断与慢 SQL 治理
+
+适用于性能诊断与慢 SQL 治理类工具；PawSQL 作为跨方向对照列，DBdoctor 为私有化工具，DBbrain 与 DAS 为云平台托管服务。DMS 属于 SQL 审核与治理方向，已在方向矩阵一列出。
+
+| 工具 | 平台 / 生态 | 支持数据库范围 | 诊断 / 慢 SQL | SQL 优化与索引 | 审计 / 安全 | 流程与集成 |
+|---|---|---|---|---|---|---|
+| **PawSQL** | Cloud + 私有部署（企业版 License），另提供免费社区版 | 20+ 种数据库（部分库/版本限制） | ✔ 慢 SQL 批量治理、执行计划分析与可视化、性能验证 | ✔ 查询重写、智能索引推荐、自动化性能验证 | △ 自动审核不执行 SQL，不替代业务验证、权限、变更审批、备份与回退；审核与审批流见方向矩阵一 | ✔ Web、IDE 插件、API/Webhook、MCP、CI/CD 连接器 |
+| **DBdoctor** | 私有化 + 在线试用（非云平台绑定） | 20+ 数据库（MySQL、PostgreSQL、Oracle、SQL Server、DB2、Redis、MongoDB、PolarDB、OceanBase、TDSQL、达梦、Kingbase、瀚高、GaussDB 等） | ✔ eBPF 内核采集、实例监控、锁问题可视化、慢 SQL 闭环、根因诊断 | ✔ 大模型 SQL 改写、索引推荐、外置 Cost 优化器评估改写前后性能；SQL 性能审核 | △ SQL 变更/查询安全治理、敏感数据脱敏/扫描；审计深度以官方最新资料为准 | △ 首页提及工单/一键执行；流程与 CI/CD 集成以官方为准 |
+| **DBbrain** | 腾讯云 SaaS | 腾讯云 MySQL、TDSQL-C、TDSQL MySQL、MariaDB、MongoDB、PostgreSQL、SQL Server、TDSQL Boundless、自建 MySQL 等 | ✔ 慢 SQL 分析、异常诊断、健康报告等（按引擎支持不同） | ✔ SQL 优化建议、可视化执行计划、优化前后执行计划与 SQL 代价对比、索引建议；“索引推荐”功能列表仅 MongoDB | ✔ 合规审计仅 MySQL 支持（审计配置） | 腾讯云控制台（API 以官方为准） |
+| **DAS** | 阿里云 SaaS | 阿里云 RDS MySQL/SQL Server/PG、PolarDB、MyBase、PolarDB-X、Tair、MongoDB；ECS 自建及其他云 MySQL/PG/Redis/MongoDB | ✔ 慢 SQL、SQL 洞察与审计、安全审计；功能矩阵列有 SQL Review（部分引擎） | ✔ 自动 SQL 优化：问题 SQL 识别、索引建议；特定 MySQL 引擎支持自动创建索引（RDS MySQL 高可用/集群、PolarDB MySQL 集群、MyBase MySQL） | ✔ SQL 洞察/安全审计（需开通相应版本） | 阿里云控制台（API 以官方为准） |
+
+**读表说明**：自动优化矩阵把“执行计划分析”和“性能验证”合并为一列并分别标注；“可验证效果”要求对比优化前后的执行计划或代价并能据此判断收益；“可重写”区分“给建议”与“生成可执行改写语句”。三个方向矩阵允许跨方向工具在相关矩阵中重复出现，总览速查表只列一次。
+
+## 6. 关键差异解读
+
+### 6.1 SQL 审核与治理
+
+- **SQLE**：官方 README 称规则库超 1000 条，但功能对比页按数据源列出的规则数（MySQL 176、PostgreSQL 72、SQL Server 24 等）更接近多数据源累计口径，单库可用规则数需按目标库核对；支持自定义规则、审批流程、上线/回滚、IDE 插件和 DevOps 流水线集成。社区版仅覆盖 MySQL，多数据源能力主要在企业版。公开 issue 显示复杂 SQL 解析与个别规则误报有历史案例，建议用自有 SQL 样本做 PoC 验证。
+- **Bytebase**：以 100+ 内置规则和“lint + 语义规则 + 策略审批”见长，强项在数据库变更治理与 CI 集成；PawSQL 同样支持按风险等级配置审批流，两者差异更偏变更治理深度；官方页面未见到 SQL 改写或索引推荐能力的依据。
+- **SQM**：强调解析引擎与专家引擎双引擎审核，支持静态 SQL 与运行 SQL 的动态审核，并有工单管理。其公开资料较旧（2022 年官方新闻稿），最新版本与集成能力待复核。
+- **Yearning / Archery**：开源工单与审核平台。Yearning v4 新增 AI 预检与多引擎支持；Archery 按数据库类型提供不同深度的审核，SQL 优化/索引建议依赖外部组件。
+
+对应 PawSQL 能力：[SQL 质量检查](/features/sql-review)。
+
+### 6.2 自动优化：上下文、重写、索引与性能验证
+
+- **EverSQL / Aiven**：面向 PostgreSQL 与 MySQL 的自动 SQL 优化，官网明确提供索引推荐与 SQL 重写建议；免费工具侧重单条 SQL 的自助优化，不直接连库。
+- **pganalyze**：PostgreSQL 专项，Index Advisor 基于查询工作负载做索引推荐，适合已有稳定工作负载的 PG 环境。
+- **SOAR / SQLAdvisor**：开源单项工具。SOAR 覆盖 MySQL 语句优化、改写和多列索引优化；SQLAdvisor 只做 MySQL 索引建议。两者最近一次 push 分别停在 2023-12 和 2023-10，需要评估维护风险。
+
+PawSQL 对应能力页面：[查询重写优化](/features/automatic-sql-rewrite)、[智能索引推荐](/features/index-recommendation)、[自动化性能验证](/features/performance-validation)。
+
+### 6.3 性能验证闭环
+
+这是自动优化方向最能区分产品的一层：
+
+- **验证效果**要求比较优化前后的执行计划或代价，而不只是展示当前执行计划。
+- 官方页面明确提供“优化前后对比”的产品包括：PawSQL（自动化性能验证）、DBdoctor（外置 Cost 优化器评估改写前后性能）、DBbrain（优化对比展示执行计划、索引建议、表结构与 SQL 代价变化）。
+- **pganalyze** 的 What-If 分析估算的是假设索引的代价，属于事前估算，不是真实执行后的前后对比。
+- **Yearning v4** 的性能诊断会给出 Verification Steps 建议，但这仍属于建议而非自动验证。
+- 多数审核治理型产品只到“给建议”这一层；是否要求验证闭环，是选型时值得优先确认的问题。
+
+### 6.4 性能诊断与慢 SQL 治理
+
+- **DBdoctor**：以 eBPF 内核采集、锁问题可视化、慢 SQL 闭环和大模型改写为特色，同时覆盖事前审核、事中诊断和事后回溯。
+- **DBbrain / DAS**：云厂商的强项是云内数据源的监控、慢 SQL 分析与诊断优化，并可使用 API 和告警；它们的能力范围受所属云生态约束。
+- **DMS**：偏重 SQL 审核工单与变更审批，是数据库变更治理入口；与 DAS 定位不同，一个偏研发流程，一个偏运维自治。
+
+PawSQL 的生产治理场景见 [SQL Quality Gate](/use-cases/sql-quality-gate-cicd) 与 [慢 SQL 批量治理](/use-cases/slow-sql-optimization)。
+
+### 6.5 交付与集成差异
+
+以下属于交付与采购属性及流程集成差异，不计入 SQL 治理基础能力。
+
+- **私有化 / 自托管**：SQLE、DBdoctor、SQM、Bytebase、Yearning、Archery、SOAR、SQLAdvisor；PawSQL 同时支持 Cloud 与私有部署（企业版 License，另提供免费社区版）。
+- **SaaS**：EverSQL（Aiven 平台）与 pganalyze；pganalyze Enterprise 另支持自托管。
+- **云平台托管**：DBbrain、DAS、DMS 以各自云生态为主；DAS 另支持 ECS 自建及其他云 MySQL/PostgreSQL/Redis/MongoDB，DBbrain 支持自建 MySQL，具体以厂商支持清单为准。
+- **集成方式**：SQLE、PawSQL 提供 IDE 插件与 CI/CD/API 集成；Bytebase 提供 SQL Editor、CI 集成、Terraform、API 与 MCP；Yearning、SQLE、Bytebase、DMS 提供审批流；pganalyze 提供 MCP（Preview）与 GraphQL API。
+
+## 7. 按场景选型建议与 PawSQL 的适用边界
+
+PawSQL 在所有场景中都作为核心候选参与选型；下表列出各场景需要并列比较的重点对象。
+
+| 场景 | 优先关注 | 说明 |
+|---|---|---|
+| 国内企业审核与治理 | PawSQL、SQLE、Bytebase、SQM、DBdoctor | 多数据库审核、审批流、规范治理；关注国产库支持与私有化要求 |
+| 性能诊断与慢 SQL 治理 | PawSQL、DBdoctor、DBbrain、DAS | 线上慢 SQL 分析、根因定位、执行计划与优化验证 |
+| 自动 SQL 优化与开发者市场 | PawSQL、EverSQL（Aiven）；PostgreSQL 专项看 pganalyze | PawSQL 与 EverSQL 均支持在线/IDE 提交单条 SQL；差异在上下文、数据库范围与验证闭环；pganalyze 偏 PG 工作负载级索引 |
+| 开源替代与云平台采购 | PawSQL（含免费社区版）；Yearning、Archery、SOAR、SQLAdvisor；DBbrain、DAS、DMS | 自建可控 vs 云生态内一体化 |
+
+```mermaid
+flowchart TD
+  A["开始选型"] --> B{"必须私有化/内网部署？"}
+  B -->|是| C{"需要多库或国产库审核治理？"}
+  C -->|是| D["PawSQL / SQLE / Bytebase / SQM / DBdoctor"]
+  C -->|否，轻量审批与查询| E["PawSQL（含免费社区版）/ Yearning / Archery"]
+  B -->|否，可接受 SaaS| F{"是否绑定单一云平台？"}
+  F -->|是| G["DBbrain / DAS / DMS（PawSQL 为跨云/私有化对照）"]
+  F -->|否| H{"重点是自动 SQL 优化？"}
+  H -->|PostgreSQL 专项| I["PawSQL / pganalyze"]
+  H -->|MySQL/PostgreSQL 自助优化| J["PawSQL / EverSQL（Aiven）"]
+```
+
+### PawSQL 的适用边界
+
+- **PawSQL 的覆盖**：在同一平台内覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理；官方支持 20+ 种数据库（部分库/版本存在局部限制）；部署上同时提供 Cloud 与私有部署（企业版 License），另提供免费社区版。
+- **不占优、不需要 PawSQL 的场景**：
+  - 只需要轻量 SQL 工单审批与查询审计（例如仅 MySQL 场景）：Yearning、Archery 等开源方案即可满足。
+  - 深度绑定单一公有云，需要云内监控与一键运维：优先考虑对应云厂商的 DBbrain、DAS 或 DMS。
+  - 只做 PostgreSQL 工作负载级索引顾问：pganalyze 更聚焦。
+  - 只需要开发者个人对单条 SQL 做自助优化：Aiven SQL Query Optimizer（EverSQL 入口）的免费入口更轻量。
+- **职责边界**：按 PawSQL 站内文档，自动审核**不会执行 SQL**，也不替代业务验证、数据库权限、变更审批、备份和回退机制。若需要完整变更执行与审批体系，应把它与变更治理产品组合使用。
+
+## 8. 常见问题（FAQ）
+
+### SQL 审核工具和 SQL 优化工具有什么区别？
+
+SQL 审核工具以规则检查、质量门禁和工单审批为中心，回答“这条 SQL 是否可以上线”；SQL 优化工具以查询改写、索引推荐和性能分析为中心，回答“这条 SQL 如何跑得更快”。两者有交集，但自动优化方向的核心能力（如可重写、可推荐索引、可验证效果）更偏向优化工具。
+
+### 有没有免费或开源的 SQL 审核或优化工具？
+
+可以关注 **PawSQL（含免费社区版）**、**Yearning、Archery、SOAR、SQLAdvisor**：Yearning 与 Archery 是带工单流程的审核平台，SOAR 与 SQLAdvisor 是 MySQL 优化/索引工具。Bytebase 的 Free 自托管版也有一定免费额度（官方口径：≤20 seats、10 实例）。各产品许可证与免费范围不同，选型前应确认使用条款。
+
+### SQL 优化效果怎么验证？
+
+优先确认产品是否提供**优化前后**的对比：执行计划对比、SQL 代价对比或两者结合。PawSQL、DBdoctor、DBbrain 的官方页面均描述了优化前后对比能力；pganalyze 提供基于假设索引的 What-If 代价估算，属于事前分析；若产品只展示执行计划或给出“验证步骤建议”，则不算自动验证。
+
+### 支持国产数据库的 SQL 审核工具有哪些？
+
+不同产品的官方清单差异较大：SQLE 企业版列出 OceanBase、达梦、TDSQL、GoldenDB、ActionDB 等；DBdoctor 列出 OceanBase、TDSQL、达梦、Kingbase、瀚高、GaussDB 等；SQM 2022 年官方口径列出 openGauss、MogDB、GaussDB 等；PawSQL 的支持范围列出 openGauss、GaussDB、KingbaseES、达梦、MogDB、OceanBase、TDSQL、GoldenDB、PolarDB-X 等。请以各产品最新官方支持清单为准。
+
+### 云厂商自带工具（DBbrain、DAS）和自己部署的工具怎么选？
+
+如果数据库主要在单一云平台内，云厂商工具与云上监控、告警、自治能力集成更深；如果需要在多云/自建环境下统一治理，或 SQL、DDL 与元数据必须留在企业内网，则优先考虑可私有化部署的产品（如 SQLE、Bytebase、SQM、PawSQL 等）。
+
+## 9. 方法与信息来源
+
+本文按可核查的官方来源收集能力信息，采集截止 **2026-12-23**。竞品能力与定价随时可能变化，请以各厂商官方页面为准；本文不构成性能排名。
+
+**参考来源：**
+
+- PawSQL：[支持的数据库](/getting-started/supported-databases) · [选择使用方式](/getting-started/choose-access) · [查询重写优化](/features/automatic-sql-rewrite) · [智能索引推荐](/features/index-recommendation) · [自动化性能验证](/features/performance-validation)
+- SQLE：[GitHub 仓库](https://github.com/actiontech/sqle) · [社区版与企业版功能对比](https://actiontech.github.io/sqle-docs/docs/support/compare)
+- DBdoctor：[官网](https://www.dbdoctor.cn/) · [下载页](https://www.dbdoctor.cn/product/11)
+- SQM（云和恩墨）：[官方新闻（2022）](https://en.enmotech.com/about/news/1257)
+- Bytebase：[SQL Review](https://www.bytebase.com/sql-review/) · [支持的数据库](https://www.bytebase.com/docs/introduction/supported-databases/) · [定价](https://www.bytebase.com/pricing/) · [LICENSE](https://github.com/bytebase/bytebase/blob/main/LICENSE)
+- Yearning：[GitHub 仓库](https://github.com/cookieY/Yearning) · [v4 README](https://github.com/cookieY/Yearning/tree/v4)
+- Archery：[GitHub 仓库](https://github.com/hhyo/Archery)
+- EverSQL：[官网](https://www.eversql.com/) · [Aiven SQL Query Optimizer](https://aiven.io/tools/sql-query-optimizer)
+- pganalyze：[官网](https://pganalyze.com/) · [Indexing Engine](https://pganalyze.com/docs/indexing-engine) · [定价](https://pganalyze.com/pricing)
+- SOAR：[GitHub 仓库](https://github.com/XiaoMi/soar)
+- SQLAdvisor：[GitHub 仓库](https://github.com/Meituan-Dianping/SQLAdvisor)
+- 腾讯云 DBbrain：[SQL 优化](https://cloud.tencent.com/document/product/1130/39081) · [功能列表](https://cloud.tencent.com/document/product/1130/49291) · [审计配置](https://cloud.tencent.com/document/product/1130/49728)
+- 阿里云 DAS：[自动 SQL 优化](https://help.aliyun.com/zh/das/user-guide/automatic-sql-optimization) · [支持的数据库引擎与功能](https://www.alibabacloud.com/help/en/das/product-overview/supported-database-engines-and-features)
+- 阿里云 DMS：[SQL 审核](https://help.aliyun.com/zh/dms/sql-review)

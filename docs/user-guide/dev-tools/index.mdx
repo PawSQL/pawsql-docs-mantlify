@@ -12,21 +12,17 @@ translationKey: user-guide-dev-tools-index
 localeOf: en-user-guide-dev-tools-index
 ---
 
-PawSQL Client 将 SQL 审核和性能优化能力嵌入常用开发工具。开发人员可以在不切换工作环境的情况下审核待执行 SQL，或获取查询重写、索引推荐和性能验证结果。
+PawSQL 插件将 SQL 审核和性能优化能力嵌入常用开发工具。开发人员可以在不切换工作环境的情况下审核待执行 SQL，或获取查询重写、索引推荐和性能验证结果。
 
 ## 支持的集成方式
 
 | 集成方式 | 适用工具 | 主要工作流 |
 | --- | --- | --- |
-| PawSQL Client for DBeaver | DBeaver | SQL 执行前审核与高风险确认 |
-| PawSQL Client for JetBrains | IntelliJ IDEA、PyCharm、GoLand、WebStorm、PhpStorm、DataSpell、Android Studio 等 | 优化选中的 SQL、SQL 文件或目录 |
+| PawSQL for DBeaver | DBeaver | SQL 执行前审核与高风险确认 |
 | PawSQL for DataGrip | DataGrip | 数据库控制台执行前审核，以及优化选中的 SQL |
-| PawSQL Client for VS Code | Visual Studio Code | 在代码或 SQL 文件中快速优化选中的 SQL |
+| PawSQL for JetBrains | IntelliJ IDEA、PyCharm、GoLand、WebStorm、PhpStorm、DataSpell、Android Studio 等 | 优化选中的 SQL |
+| PawSQL for VS Code | Visual Studio Code | 在代码或 SQL 文件中快速优化选中的 SQL |
 | PawSQL MCP | 支持 MCP 的 AI 编程工具 | 通过自然语言优化 SQL |
-
-<Note>
-JetBrains 插件在部分历史文档和界面中称为 **PawSQL Advisor**。本手册统一使用 **PawSQL Client for JetBrains**，涉及旧界面时保留原命令名称。
-</Note>
 
 ## 选择合适的集成方式
 
@@ -34,8 +30,7 @@ JetBrains 插件在部分历史文档和界面中称为 **PawSQL Advisor**。本
 | --- | --- |
 | 在数据库客户端点击执行前检查 SQL 风险 | DBeaver |
 | 在 DataGrip 中执行前审核并优化 SQL | DataGrip |
-| 在 IntelliJ IDEA 等 JetBrains IDE 中优化单条 SQL | JetBrains |
-| 批量分析 SQL 文件、目录或 MyBatis Mapper | JetBrains |
+| 在 IntelliJ IDEA 等 JetBrains IDE 中优化当前语句 | JetBrains |
 | 在轻量级编辑器或多语言代码仓库中优化 SQL | VS Code |
 | 通过 AI 编程工具调用 PawSQL | 使用 [PawSQL MCP](/user-guide/dev-tools/mcp) |
 
@@ -46,7 +41,7 @@ flowchart TD
     A["编辑器中的 SQL"] --> B{"使用场景"}
     B -->|执行前检查| C["DBeaver"]
     B -->|数据库控制台审核与优化| H["DataGrip"]
-    B -->|项目内批量优化| D["JetBrains"]
+    B -->|优化选中语句| D["JetBrains"]
     B -->|当前语句快速优化| E["Visual Studio Code"]
     C --> F["审核或执行决定"]
     H --> G["审核与优化结果"]
@@ -70,7 +65,7 @@ flowchart TD
     数据库控制台执行前审核，并优化选中的 SQL。
   </Card>
   <Card title="JetBrains 插件" href="/user-guide/dev-tools/jetbrains" icon="code">
-    优化选中的 SQL、SQL 文件、目录或 MyBatis Mapper。
+    在 IntelliJ IDEA 等 JetBrains IDE 中优化选中的 SQL。
   </Card>
   <Card title="Visual Studio Code 插件" href="/user-guide/dev-tools/vscode" icon="code">
     在代码或 SQL 文件中快速优化当前语句。
@@ -95,4 +90,4 @@ flowchart TD
 
 ## 下一步
 
-先安装插件（见[安装 IDE 插件](/user-guide/installation/ide-plugins)），再选择与当前工具匹配的平台页面完成配置。首次使用时，建议提交一条已脱敏、只读且结果可预期的 SQL，确认服务、权限和工作空间配置正确。
+先安装插件（见[安装 IDE 插件](/user-guide/dev-tools/ide-plugins)），再选择与当前工具匹配的平台页面完成配置。首次使用时，建议提交一条已脱敏、只读且结果可预期的 SQL，确认服务、权限和工作空间配置正确。

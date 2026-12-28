@@ -1,0 +1,113 @@
+---
+id: user-guide-installation-community
+title: PawSQL 社区版
+description: 通过 Docker 部署 PawSQL 社区版，免费、自托管运行 SQL 优化与审核，并完成镜像激活与访问验证。
+type: guide
+subtype: installation
+layout: detail
+product: pawsql
+status: published
+language: zh
+translationKey: user-guide-installation-community
+localeOf: en-user-guide-installation-community
+sections:
+  goal: "目标"
+  prerequisites: "准备工作"
+  steps: "部署步骤"
+  expectedResult: "预期结果"
+  verification: "启动与访问"
+---
+
+PawSQL 社区版（Community Edition）面向个人用户和小规模团队，提供免费的私有化部署方案，可在本地或私有云中运行，实现 SQL 自动优化与性能验证。社区版支持 Docker 镜像或二进制方式部署；本页以 Docker 为例。
+
+本页介绍 **PawSQL 社区版**（免费、自托管）；需要 License 的企业级部署见 [PawSQL 企业版](/user-guide/installation/enterprise)。
+
+<Note>
+社区版为每位个人用户提供每月 600 次优化配额，支持 MySQL 和 PostgreSQL 数据库。
+</Note>
+
+## 目标
+
+通过 Docker 在本地或私有云中部署 PawSQL 社区版，完成镜像激活与启动，并通过浏览器访问 Web 控制台。
+
+## 准备工作
+
+- 一台 Linux 或 Windows 主机，最少 4GB 内存、2 核 CPU；
+- 已安装 Docker；
+- 一个用于接收激活信息的邮箱地址。
+
+## 部署步骤
+
+<Steps>
+  <Step title="拉取镜像">
+    执行 `docker pull pawsql/pawsql-ce:latest` 拉取最新社区版镜像。
+  </Step>
+  <Step title="获取激活码">
+    访问 http://pawsql.com/ce-activate 获取激活码和激活邮箱。
+  </Step>
+  <Step title="启动容器">
+    运行容器，并传入激活码、激活邮箱和服务地址。
+  </Step>
+</Steps>
+
+启动命令如下：
+
+```bash
+docker run -d --name pawsql-ce \
+  -e activation_code=<yourCode> \
+  -e activation_email=<yourEmail> \
+  -e service_url=http://localhost:8080 \
+  -p 8080:80 pawsql/pawsql-ce:latest
+```
+
+- `activation_code` 与 `activation_email` 来自激活页；
+- `service_url` 是访问社区版所用的地址；本地部署使用 `http://localhost:8080`，否则填写实际可访问的地址。
+
+## 启动与访问
+
+容器启动后，在浏览器中访问 `service_url` 对应的地址（本地部署为 http://localhost:8080）即可使用社区版进行 SQL 优化。
+
+## 预期结果
+
+- 容器正常运行；
+- 浏览器可以打开 Web 控制台；
+- 可以提交 SQL 并查看优化结果。
+
+## 功能与配额
+
+社区版与企业版在 SQL 优化和 SQL 审核的核心能力上保持一致，搭载同源的智能优化内核：
+
+- 查询重写与优化，包括谓词下推、投影下推、子查询解关联、查询折叠等；
+- 智能索引推荐，含冗余索引检测与合并建议；
+- 自动化性能验证，支持执行计划对比和性能基线测试。
+
+社区版支持 MySQL、PostgreSQL 数据库，并可集成 JetBrains 系列（IntelliJ IDEA、DataGrip 等）和 Visual Studio Code 的 IDE 插件。
+
+## 许可与使用限制
+
+社区版在非商业、非生产场景下免费使用，具体以[社区版软件许可协议](/legal/community-license)为准：
+
+- 个人开发者可用于学习、测试和非盈利项目；
+- 不超过 5 人的团队可用于非生产环境评估（如概念验证、内部测试）；
+- 企业用户限 30 天内部评估，禁止用于生产系统；
+- 社区版存在查询优化次数、并发任务数等使用限额。
+
+用于生产环境、规模化部署或商业用途时，请升级至 [PawSQL 企业版](https://www.pawsql.com/pricing)。
+
+## 常见问题
+
+| 现象 | 优先检查 |
+| --- | --- |
+| 容器启动失败 | Docker 是否运行、8080 端口是否被占用、激活码是否有效 |
+| 浏览器无法访问 | 容器是否运行、`service_url` 是否与实际访问地址一致、端口映射是否正确 |
+| 激活失败 | 激活码与激活邮箱是否匹配、是否已过期 |
+
+## 下一步
+
+<CardGroup cols={2}>
+  <Card title="安装 IDE 插件" href="/user-guide/dev-tools/ide-plugins" />
+  <Card title="登录与身份认证" href="/user-guide/installation/authentication" />
+  <Card title="PawSQL 企业版" href="/user-guide/installation/enterprise" />
+</CardGroup>
+
+更多社区版信息见 [PawSQL 社区](https://www.pawsql.com/community)。
