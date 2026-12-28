@@ -1,7 +1,7 @@
 ---
 id: en-user-guide-dev-tools-jetbrains
 title: Optimize SQL in JetBrains IDEs
-description: Install and configure PawSQL Client for JetBrains to optimize selected SQL, files, folders, and MyBatis Mapper input.
+description: Install and configure PawSQL for JetBrains to review and optimize selected SQL in IntelliJ IDEA and other JetBrains IDEs.
 type: guide
 subtype: integration
 layout: detail
@@ -9,27 +9,27 @@ product: pawsql
 status: published
 language: en
 translationKey: user-guide-dev-tools-jetbrains
+localeOf: user-guide-dev-tools-jetbrains
 sections:
   goal: Goal
   prerequisites: Prerequisites
-  steps: Optimize selected SQL
-  expectedResult: Read the result
+  steps: Review and optimize SQL
+  expectedResult: Read optimization results
   verification: Verification
 ---
 
-PawSQL Client for JetBrains integrates SQL review, query rewrite, index recommendation, and performance validation with the IntelliJ Platform. Developers can tune the current statement or analyze SQL files, directories, and MyBatis Mapper input in a batch.
-
-<Note>
-Some interfaces and earlier documentation use the name **PawSQL Advisor**. Search for either PawSQL Client or PawSQL Advisor during installation, and expect existing context-menu commands to retain the PawSQL Advisor name.
-</Note>
+PawSQL for JetBrains integrates SQL review, query rewrite, index recommendation, and performance validation with the IntelliJ Platform. It is designed for reviewing SQL before execution and tuning the current statement in IntelliJ IDEA and other JetBrains IDEs.
 
 ## Goal
 
-Install and configure PawSQL Client for JetBrains so you can optimize the current SQL statement or batch-analyze SQL files, directories, and MyBatis Mapper input.
+Install and configure PawSQL for JetBrains so you can review and optimize selected SQL in a JetBrains IDE.
 
 ## Prerequisites
 
-A compatible IntelliJ Platform IDE and access to the JetBrains Marketplace (or an offline plugin package supplied by PawSQL or an approved internal repository) are required before installing the plugin and running optimization.
+- A compatible IntelliJ Platform IDE.
+- Access to the JetBrains Marketplace, or an offline package supplied by PawSQL or an approved internal repository.
+- Network access to PawSQL Cloud or PawSQL Server.
+- Permission to use the intended project, workspace, and review policy.
 
 ## Supported IDEs
 
@@ -37,100 +37,42 @@ The plugin supports IntelliJ Platform products including IntelliJ IDEA, PyCharm,
 
 ## Install the plugin
 
-Install from the JetBrains Marketplace; see [Install IDE Extensions](/en/user-guide/installation/ide-plugins) for steps. After installation, open a SQL file or project directory and confirm that **PawSQL Advisor** actions appear in the context menu.
+Install PawSQL for JetBrains from the JetBrains Marketplace; see [Install IDE Extensions](/en/user-guide/dev-tools/ide-plugins) for steps. Restart the IDE afterwards and confirm the plugin is enabled.
 
 If your network cannot reach Marketplace, use only an offline package supplied by PawSQL or an approved internal repository. Verify compatibility across the IDE, plugin, and PawSQL Server versions.
 
-## Configure input and optimization
+## Connect to PawSQL
 
-PawSQL Advisor provides project-level settings. Common options include:
+In the plugin settings, configure the endpoint and authentication required by your deployment, then select or verify the project, workspace, and review policy used for analysis. Test the connection with a read-only statement first.
 
-| Setting | Purpose |
-| --- | --- |
-| Input type | Choose native SQL files or MyBatis Mapper files |
-| Output language | Produce recommendations in English or Chinese |
-| SQL rewrite | Enable semantically equivalent rewrite candidates |
-| What-If validation | Compare plans and estimated cost before and after optimization |
-| Live execution validation | Use measured runtime where permitted instead of relying only on EXPLAIN |
-
-Mapper analysis expands dynamic branches into possible SQL combinations. Poorly constrained Mapper logic can generate statements that never run in the application and lead to irrelevant index recommendations. Review dynamic conditions before a batch task.
-
-## Configure database context
-
-A database connection can supply tables, views, columns, indexes, and statistics, and it can support performance validation. Configuration typically includes the engine, host, port, username, password, default database, and database or schema scope.
-
-<Warning>
-What-If or live execution validation connects to the target database and, when supported, may create and remove candidate indexes for evaluation. Do not enable it against production without reviewing permissions, resource use, locking, and application impact.
-</Warning>
-
-## Configure index recommendations
-
-Align these controls with your engineering policy:
-
-- deduplication against existing indexes;
-- whether covering indexes may be recommended;
-- maximum columns in a covering index;
-- maximum columns in a standard candidate index;
-- the warning threshold for indexes per table.
-
-A covering index can reduce table access, but it also increases storage and write-maintenance cost. More included columns do not automatically produce a better design.
-
-## Optimize selected SQL
+## Review and optimize SQL
 
 <Steps>
   <Step title="Select a complete statement">
     Select one complete SQL statement without adjacent statements, logs, or Markdown fences.
   </Step>
-  <Step title="Start optimization">
-    Right-click and choose **PawSQL Advisor > Optimize Selected**.
-  </Step>
-  <Step title="Adjust this run if needed">
-    Choose **Optimize Selected Config...** to change settings before submission.
-  </Step>
-  <Step title="Monitor execution">
-    Use the IDE console to inspect parsing, connectivity, and optimization progress.
+  <Step title="Start review or optimization">
+    Run the review or optimization command provided by the plugin for the current statement.
   </Step>
   <Step title="Open the result">
-    Review the generated summary and statement-level details when processing completes.
+    Review the findings, rewrite candidates, index recommendations, and performance evidence.
   </Step>
 </Steps>
 
-<Frame caption="PawSQL Advisor actions in the context menu">
-  Screenshot placeholder · /images/dev-tools/jetbrains-optimize.png
-</Frame>
+## Read optimization results
 
-## Optimize a file or folder
+Use this review order:
 
-Right-click a SQL file or directory and choose **PawSQL Advisor > Optimize**. Use **Optimize Config...** to change settings before the run.
-
-Before batch optimization, confirm:
-
-- the input type matches the files;
-- encoding and SQL delimiters are correct;
-- generated files, backups, and unrelated logs are excluded;
-- the workspace or connection represents the target environment;
-- the batch size fits current service limits.
-
-## Read the result
-
-After completion, the plugin generates and opens a `pawTuningSummary` Markdown file. It commonly contains:
-
-- task overview and processed SQL inventory;
-- recommended-index summary;
-- original and rewritten SQL with applied rewrite strategies;
-- rule findings and affected SQL fragments;
-- existing-index, redundant-index, and index-count observations;
-- performance improvement and before-and-after plans when validation is enabled.
-
-<Frame caption="Optimization summary file pawTuningSummary">
-  Screenshot placeholder · /images/dev-tools/jetbrains-summary.png
-</Frame>
-
-Open a statement from the summary, then review findings, rewrite candidates, index recommendations, and performance evidence in that order.
+1. Verify the original SQL and detected database dialect.
+2. Confirm the workspace and object resolution.
+3. Read findings, severity, and affected fragments.
+4. Evaluate rewritten SQL and the optimization rationale.
+5. Inspect candidate indexes and their relationship to existing indexes.
+6. Review plan or performance comparisons when validation is enabled.
 
 ## Verification
 
-After a run, confirm that the `pawTuningSummary` file opened and that the task overview, rewrite candidates, index recommendations, and any validation evidence appear as expected.
+Confirm the plugin works by running an optimization and checking that the original SQL, detected dialect, workspace, findings, rewrite candidates, index recommendations, and any validation evidence are returned.
 
 ## Before applying a recommendation
 
@@ -145,10 +87,9 @@ After a run, confirm that the `pawTuningSummary` file opened and that the task o
 | Symptom | Check first |
 | --- | --- |
 | Plugin is missing from Marketplace | IDE version, proxy, and corporate plugin policy |
-| PawSQL Advisor is missing from the context menu | Plugin status, file type, and whether the IDE restarted |
-| Only part of the SQL is detected | Selection, delimiters, dialect, encoding, and placeholders |
-| Mapper analysis produces irrelevant advice | Dynamic conditions, unreachable branches, and generated combinations |
-| Database objects are unresolved | Connection, default schema, permissions, and metadata |
+| Plugin is not active | Plugin status and whether the IDE restarted |
+| PawSQL is unreachable | Endpoint, TLS trust, proxy, authentication, and service health |
+| Database objects are unresolved | Workspace, default schema, permissions, and metadata |
 | Validation results are absent | Validation settings, connection permissions, and engine capability |
 
 ## Related documentation

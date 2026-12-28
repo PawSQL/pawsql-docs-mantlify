@@ -1,0 +1,199 @@
+---
+id: blog-pawsql-vs-dbdoctor
+title: PawSQL vs DBdoctor：性能诊断与慢 SQL 治理能力对比
+description: 按 SQL 治理基础能力、性能诊断与慢 SQL 治理方向核心能力矩阵与交付属性，对比 DBdoctor 与 PawSQL 的能力差异与选型场景。
+type: article
+subtype: blog
+layout: detail
+category: product-comparison
+status: published
+language: zh
+translationKey: blog-pawsql-vs-dbdoctor
+product: pawsql
+authors:
+- pawsql
+owners:
+- pawsql
+lastReviewed: 2026-12-28
+tags:
+- 工具选型
+- SQL诊断
+- SQL优化
+- SQL治理
+- DBdoctor
+---
+
+## 结论先行（TL;DR）
+
+**一句话结论**：DBdoctor（聚好看/海信）以 eBPF 内核级性能诊断、慢 SQL 闭环治理与 Cost 优化器评估为特色；PawSQL 在性能诊断之外，还覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的一体化流程。
+
+- **DBdoctor 更匹配**：需要 eBPF 内核级诊断、锁问题可视化、慢 SQL 指纹聚合与根因分析，以及基于外部 Cost 优化器评估 SQL 改写/上线性能的私有化部署场景。
+- **PawSQL 更匹配**：需要 SQL 审核 + 查询重写 + 智能索引推荐 + 自动化性能验证 + 执行计划分析的一体化闭环，或需要工作空间上下文、20+ 种数据库与 IDE/CI/CD/API/MCP 集成。
+- **共同覆盖**：两者都覆盖 SQL 审核/性能审核、SQL 改写建议、索引推荐、执行计划相关分析与慢 SQL 治理；具体实现口径与验证方式不同，建议用自有 SQL 样本做 PoC 对比。
+- **边界差异**：DBdoctor 侧重数据库性能诊断、SQL 治理与数据安全，公开页面未明确列出 IDE/CI-CD/API 集成与审批流细节（不支持）；PawSQL 提供工作空间、审批流、CI/CD 连接器、IDE 插件与 MCP。
+
+### 30 秒选型
+
+| 更偏向 DBdoctor 的场景 | 更偏向 PawSQL 的场景 |
+|---|---|
+| 需要 eBPF 内核采集、锁问题可视化与慢 SQL 根因诊断 | 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证的一体化闭环 |
+| 需要外置 Cost 优化器评估 SQL 改写/上线性能 | 需要工作空间上下文、SQL 文件/日志/MyBatis 输入与执行计划/性能验证 |
+| 偏好私有化部署与免费版/企业版试用，数据库覆盖含 Redis/MongoDB/国产库 | 需要 20+ 种关系型、国产/分布式与 Hive 数据库的优化与治理 |
+| 需要 SQL 变更、查询安全治理与敏感数据脱敏 | 需要 Cloud + 私有部署（另提供免费社区版），或审批流/IDE/CI-CD/MCP 集成 |
+
+> 对比范围与口径：本文聚焦性能诊断与慢 SQL 治理方向，对比 DBdoctor 与 PawSQL；非性能排名。信息采集截止 2026-12-23；`✔` 表示官方明确支持，`△` 表示部分支持或依赖条件，`不支持` 表示官方页面未见依据或明确不支持。
+
+## 1. 两个产品分别是什么
+
+### 1.1 DBdoctor（聚好看/海信）
+
+DBdoctor 定位为数据库性能诊断、SQL 治理与数据安全平台，官网强调由海信聚好看孵化、聚焦数据库性能诊断与优化。
+
+- **性能诊断**：基于 eBPF 内核采集与数学量化模型，提供实例监控、根因诊断、锁问题可视化（锁等待、死锁、长事务、未提交事务）与健康报告等能力。
+- **SQL 性能审核**：官方称基于自研外置 Cost 优化器，在开发测试阶段评估 SQL 上线后的性能表现，无需在生产环境执行 DDL，提供索引推荐与优化建议，并支持规则审核。
+- **慢 SQL 与大模型改写**：实时抓取慢 SQL 并按 SQL 指纹聚合，提供慢 SQL 趋势分析、最差执行样本、执行计划与智能索引推荐；SQL 改写诊断结合 Cost 优化器评估改写前后性能。
+- **多智能体与安全**：官网展示 8 个专职 Agent 与智能中枢覆盖质量、安全、监控、巡检、慢 SQL、根因诊断；支持 SQL 变更/查询安全治理、敏感数据脱敏、敏感数据扫描与可视化操作审计。
+- **数据库与部署**：官网称适配 20 余款数据库（MySQL、PostgreSQL、Oracle、SQL Server、DB2、Redis、MongoDB、PolarDB、OceanBase、TDSQL、达梦、Kingbase、瀚高、海量数据、GoldenDB、MariaDB、AntDB、openGauss、TiDB、GaussDB、GBase 等）；提供私有化下载（Linux、x86 64-bit）与在线试用，下载页提供免费版（永久免费）与企业版（免费试用）。
+
+### 1.2 PawSQL
+
+PawSQL 是面向开发、测试、DBA 与企业数据库治理团队的 SQL 工程与治理平台，覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理。
+
+- **审核能力**：站内规则元数据包含 220 条审核规则与 40 条优化规则；支持语法、规范、安全与性能审核，结合 SQL 解析、语义分析、数据库元数据与数据库专项规则。
+- **优化能力**：查询重写优化、智能索引推荐、执行计划分析与可视化、自动化性能验证（对比优化前后执行计划与 Cost）。
+- **诊断与治理**：慢 SQL 批量治理、执行计划分析、性能验证；工作空间、审核工单、审批流（风险等级门槛、提交复核、多审核节点、执行上线）、规则模板与历史记录。
+- **部署与范围**：PawSQL Cloud 或私有部署；私有部署包含企业版（License），另提供免费社区版。整体支持 20+ 种数据库。
+
+## 2. SQL 治理基础能力对照
+
+按总览页 [SQL 治理基础能力](/product-comparison/sql-tool-comparison-2026) 的六类共享基础对比（`✔` 官方明确支持，`△` 部分/依赖条件，`不支持` = 官方页面未见依据或明确不支持）：
+
+| 基础能力 | PawSQL | DBdoctor |
+|---|---|---|
+| 数据源与 SQL 方言覆盖 | ✔ 整体支持 20+ 种数据库；社区版 MySQL/PostgreSQL；支持分布式/Hive 专项 | ✔ 官网称适配 20 余款数据库（MySQL、PostgreSQL、Oracle、SQL Server、DB2、Redis、MongoDB、PolarDB、OceanBase、TDSQL、达梦、Kingbase、GaussDB 等） |
+| SQL 解析与语义理解 | ✔ 统一 SQL 解析 + 语义分析 + 数据库元数据 + 数据库专项规则；支持存储过程等对象 | ✔ SQL 性能审核、规则审核与根因分析（官网）；解析/语义实现细节未公开 |
+| SQL 上下文与元数据获取 | ✔ 工作空间：连接数据库或上传/手工 DDL，获取表/索引/统计信息/执行计划 | ✔ eBPF 内核采集、实例监控、执行计划与慢 SQL（官网）；元数据获取方式细节不支持 |
+| 输入形态与工作负载覆盖 | ✔ SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入（站内文档口径） | ✔ 实时抓取慢 SQL、按 SQL 指纹聚合；其他输入形态不支持 |
+| SQL 治理对象模型 | ✔ 工作空间、审核工单、审批流（风险等级/多审核节点）、规则模板与历史记录 | △ SQL 变更/查询安全治理、工单（首页提及）；流程深度与审批细节不支持 |
+| 结果可解释性与可操作性 | ✔ 规则原因/修复建议/正反示例；SQL 位置与规则说明；重写与索引建议可执行 | ✔ 优化建议、Cost 优化器评估改写前后性能、锁可视化/根因分析；文档链接/位置展示细节不支持 |
+
+## 3. 性能诊断与慢 SQL 治理方向核心能力矩阵
+
+沿用总览页 [性能诊断与慢 SQL 治理方向核心能力矩阵](/product-comparison/sql-tool-comparison-2026) 的维度：
+
+| 能力维度 | PawSQL | DBdoctor |
+|---|---|---|
+| 平台 / 生态 | Cloud + 私有部署（企业版 License，另提供免费社区版） | 私有化 + 在线试用（非云平台绑定）；免费版/企业版 |
+| 支持数据库范围 | 整体支持 20+ 种数据库（部分库/版本限制）；社区版 MySQL/PostgreSQL | 官网称适配 20 余款数据库（含关系型、Redis、MongoDB、国产/分布式数据库等） |
+| 诊断 / 慢 SQL | ✔ 慢 SQL 批量治理、执行计划分析与可视化、性能验证 | ✔ eBPF 内核采集、实例监控、锁问题可视化、慢 SQL 闭环、根因诊断、健康报告等 |
+| SQL 优化与索引 | ✔ 查询重写、智能索引推荐、自动化性能验证 | ✔ 大模型 SQL 改写、索引推荐、外置 Cost 优化器评估改写前后性能；SQL 性能审核 |
+| 审计 / 安全 | △ 自动审核不执行 SQL，不替代业务验证、权限、变更审批、备份与回退；审核与审批流见方向矩阵一 | △ SQL 变更/查询安全治理、敏感数据脱敏/扫描、可视化操作审计（官网）；审计深度与合规认证以官方为准 |
+| 流程与集成 | ✔ Web、IDE 插件、API/Webhook、MCP、CI/CD 连接器 | △ 官网提及工单/一键执行与多智能体协同；CI/CD、IDE、API 集成不支持 |
+
+## 4. 交付与采购属性
+
+以下属性用于部署、采购和长期使用判断，不属于 SQL 治理基础能力：
+
+| 属性 | PawSQL | DBdoctor |
+|---|---|---|
+| 部署形态与数据边界 | Cloud + 私有部署（企业版 License，另提供免费社区版） | 私有化（下载一键安装，Linux、x86 64-bit）+ 在线试用 |
+| 许可 / 版本 / 费用 | 商业；另提供免费社区版；Cloud 与企业版以官方为准 | 下载页提供免费版（永久免费）与企业版（免费试用，私有化部署，体验全量功能）；具体定价与授权以官方为准 |
+| 集成方式 | Web、IDE（DBeaver/IDEA/DataGrip/PyCharm/VS Code）、API/Webhook、MCP、CI/CD 连接器 | 在线试用/Demo、私有化下载；CI/CD、IDE、API 集成不支持 |
+| 维护与时效 | 站内文档持续更新；社区版能力边界见官方文档 | 下载页版本 V3.3.6.2（2026-08-18）；产品持续更新；最新功能与授权以官网为准 |
+
+## 5. 关键差异解读
+
+### 5.1 性能诊断路径：eBPF 内核采集 vs 工作空间与执行计划
+
+DBdoctor 以 eBPF 内核采集、锁问题可视化、慢 SQL 指纹聚合与根因诊断为特色，更偏数据库运行时的性能诊断与故障定位；其外置 Cost 优化器可在开发测试阶段评估 SQL 上线后的性能表现。
+
+PawSQL 通过工作空间（数据库连接或 DDL）获取元数据与执行计划，提供执行计划分析/可视化、慢 SQL 批量治理与自动化性能验证。两者的诊断路径与采集方式不同，建议分别用生产慢 SQL 样本与开发阶段 SQL 做 PoC 对比。
+
+### 5.2 SQL 审核、改写与索引推荐
+
+DBdoctor 官网展示 SQL 性能审核 + 规则审核、大模型 SQL 改写、智能索引推荐，以及基于外置 Cost 优化器的改写前后性能评估；慢 SQL 侧还提供执行计划与优化建议。
+
+PawSQL 的站内规则元数据包含 220 条审核规则与 40 条优化规则，明确提供查询重写优化、智能索引推荐、执行计划分析与自动化性能验证（执行计划 + Cost 对比）。如果重点在“审核发现问题后给出可执行改写/索引方案并验证效果”，可将两者放入同一 PoC 对比。
+
+### 5.3 安全治理与流程集成
+
+DBdoctor 官网描述 SQL 变更/查询安全治理、敏感数据脱敏/扫描、细粒度权限管控与可视化操作审计，以及多智能体协同覆盖质量、安全、监控、巡检、慢 SQL、根因诊断等场景。
+
+PawSQL 提供工作空间、审核工单、审批流配置（风险等级门槛、提交复核、多审核节点、执行上线）、CI/CD 连接器、IDE 插件与 API/Webhook/MCP。若团队需要审批流、IDE/CI-CD/MCP 集成，应重点确认 DBdoctor 的对应能力（官网未明确，不支持）或考虑组合使用。
+
+### 5.4 部署与版本边界
+
+DBdoctor 提供私有化下载（Linux、x86 64-bit）与在线试用，下载页区分免费版与企业版（免费试用）；eBPF 采集的部署环境、内核版本与权限要求需按官方文档确认。PawSQL 提供 Cloud 与私有部署，另提供免费社区版。
+
+## 6. 按场景选型建议与双方适用边界
+
+| 场景 | 更适合 | 原因 |
+|---|---|---|
+| 需要 eBPF 内核采集、锁问题可视化、慢 SQL 根因诊断 | DBdoctor | 官网强调 eBPF 内核透视、锁问题可视化与慢 SQL 闭环 |
+| 需要外置 Cost 优化器评估 SQL 改写/上线性能 | DBdoctor | 官网称基于自研外置 Cost 优化器，在开发测试阶段评估 SQL 上线后的性能表现，并评估改写前后性能 |
+| 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证一体化 | PawSQL | 同一平台集成 SQL 审核、查询重写、智能索引推荐、执行计划分析与自动化性能验证 |
+| 需要工作空间上下文、SQL 文件/日志/MyBatis 输入与审批流 | PawSQL | 工作空间支持数据库连接或 DDL 建模；输入支持 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper；提供审批流配置与 IDE/CI-CD/API/MCP 集成 |
+| 需要 Cloud/私有部署、免费社区版或多数据库覆盖 | PawSQL | Cloud + 私有部署，另提供免费社区版；整体支持 20+ 种数据库 |
+| 需要 SQL 变更安全治理、敏感数据脱敏与操作审计 | DBdoctor；PawSQL | DBdoctor 官网明确列出相关能力；PawSQL 审核能力与审批流可配合使用，按合规要求核对 |
+
+```mermaid
+flowchart TD
+  A["选择性能诊断与慢 SQL 治理工具"] --> B{"重点是运行时性能诊断 / 锁与慢 SQL 根因？"}
+  B -->|是| C["DBdoctor（按部署与权限核对）"]
+  B -->|否| D{"需要 SQL 审核 + 重写 + 索引 + 性能验证一体化？"}
+  D -->|是| E["PawSQL"]
+  D -->|否| F{"需要工作空间上下文、审批流与 IDE/CI-CD/MCP 集成？"}
+  F -->|是| G["PawSQL"]
+  F -->|否| H["DBdoctor / PawSQL 按数据库与部署需求核对"]
+```
+
+### 更适合 DBdoctor 的场景
+
+- 需要 eBPF 内核级诊断、锁问题可视化、慢 SQL 闭环与根因诊断。
+- 需要外置 Cost 优化器评估 SQL 上线与改写前后性能。
+- 偏好私有化部署与免费版/企业版试用，数据库覆盖含 Redis、MongoDB 与国产数据库。
+- 需要 SQL 变更/查询安全治理、敏感数据脱敏与操作审计。
+
+### 更适合 PawSQL 的场景
+
+- 需要 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的一体化闭环。
+- 需要工作空间上下文，以及 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入。
+- 需要 Oracle、SQL Server、国产/分布式数据库或 Hive 等 20+ 种数据库的优化与治理。
+- 需要 Cloud 与私有部署、免费社区版，或审批流 + IDE/CI-CD/API/MCP 集成。
+
+### 双方边界与职责说明
+
+- **DBdoctor**：官网页面未明确说明审批流、IDE/CI-CD/API 集成细节（不支持）；免费版与企业版功能边界、定价与 eBPF 部署条件以官方文档为准；性能诊断与 Cost 评估口径建议用自有样本验证。
+- **PawSQL**：优化效果依赖工作空间上下文；自动审核不会执行 SQL，也不替代业务验证、数据库权限、变更审批、备份和回退机制；另提供免费社区版。
+
+## 7. 常见问题（FAQ）
+
+### DBdoctor 是什么？核心能力有哪些？
+
+DBdoctor 是数据库性能诊断、SQL 治理与数据安全平台，官网强调 eBPF 内核透视、锁问题可视化、慢 SQL 闭环、SQL 性能审核、大模型 SQL 改写、外置 Cost 优化器、多智能体协同与 SQL 变更安全治理。
+
+### DBdoctor 支持哪些数据库？
+
+官网称适配 20 余款国内外主流数据库，包括 MySQL、PostgreSQL、Oracle、SQL Server、DB2、Redis、MongoDB、PolarDB、OceanBase、TDSQL、达梦、Kingbase、瀚高、海量数据、GoldenDB、MariaDB、AntDB、openGauss、TiDB、GaussDB、GBase 等；具体版本与支持范围以官方文档为准。
+
+### DBdoctor 支持 SQL 改写、索引推荐和性能验证吗？
+
+官网明确提到大模型 SQL 改写、智能索引推荐，以及外置 Cost 优化器评估改写前后性能；PawSQL 同样提供查询重写、智能索引推荐与自动化性能验证（执行计划 + Cost 对比）。两者的验证口径与覆盖范围建议通过 PoC 对比。
+
+### DBdoctor 免费吗？
+
+DBdoctor 下载页提供免费版（永久免费）与企业版（免费试用，私有化部署，体验全量功能）；具体功能边界、授权与定价以官方为准。PawSQL 还提供免费社区版。
+
+### 如何选择 DBdoctor 和 PawSQL？
+
+如果重点是运行时性能诊断、eBPF 采集、锁问题可视化、慢 SQL 根因与外置 Cost 评估，优先评估 DBdoctor；如果需要 SQL 审核 + 重写 + 索引推荐 + 性能验证一体化，或需要工作空间、审批流、IDE/CI-CD/API/MCP 集成与更多数据库覆盖，优先评估 PawSQL。建议结合目标数据库与自有 SQL 样本做 PoC。
+
+## 8. 方法与信息来源
+
+本文按可核查的官方来源收集能力信息，采集截止 **2026-12-23**。竞品能力与定价可能变化，请以各厂商官方页面为准；本文不构成性能排名。
+
+**参考来源：**
+
+- DBdoctor：[官网](https://www.dbdoctor.cn/) · [下载页](https://www.dbdoctor.cn/product/11)
+- PawSQL：[SQL 质量检查](/features/sql-review) · [查询重写优化](/features/automatic-sql-rewrite) · [智能索引推荐](/features/index-recommendation) · [自动化性能验证](/features/performance-validation) · [执行计划分析](/features/execution-plan-visualization) · [SQL 质量门禁](/user-guide/rules-policy/quality-gate) · [PawSQL 社区版](/user-guide/installation/community) · [支持的数据库](/getting-started/supported-databases) · [选择使用方式](/getting-started/choose-access)
+- 系列总览：[2026 年 SQL 审核与优化工具选型指南](/product-comparison/sql-tool-comparison-2026)

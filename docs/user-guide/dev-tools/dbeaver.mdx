@@ -1,7 +1,7 @@
 ---
 id: user-guide-dev-tools-dbeaver
-title: 在 DBeaver 中进行 SQL 执行前审核
-description: 安装和配置 PawSQL Client for DBeaver，在 SQL 执行前完成静态审核、高风险确认和结果查看。
+title: 在 DBeaver 中执行前审核 SQL
+description: 安装和配置 PawSQL for DBeaver，在 SQL 执行前完成静态审核、高风险确认和结果查看。
 type: guide
 subtype: integration
 layout: detail
@@ -18,7 +18,7 @@ sections:
   verification: "验证"
 ---
 
-PawSQL Client for DBeaver 在 SQL 编辑器的执行链路中增加审核步骤。SQL 提交给数据库之前，插件先调用 PawSQL 进行静态规则分析，再根据审核模式和风险阈值决定直接继续、提示确认或取消执行。
+PawSQL for DBeaver 在 SQL 编辑器的执行链路中增加审核步骤。SQL 提交给数据库之前，插件先调用 PawSQL 进行静态规则分析，再根据审核模式和风险阈值决定直接继续、提示确认或取消执行。
 
 ```mermaid
 flowchart TD
@@ -50,7 +50,7 @@ flowchart TD
 
 ## 安装插件
 
-通过软件仓库安装 PawSQL for DBeaver，步骤详见[安装 IDE 插件](/user-guide/installation/ide-plugins)。安装完成后，在 **偏好设置** 中确认可以看到 **PawSQL Client** 配置项。
+通过软件仓库安装 PawSQL for DBeaver，步骤详见[安装 IDE 插件](/user-guide/dev-tools/ide-plugins)。安装完成后，在 **偏好设置** 中确认可以看到 **PawSQL Client** 配置项。
 
 <Note>
 具体安装入口和兼容版本可能随 DBeaver 与插件版本变化，应以对应插件包内的安装说明为准。

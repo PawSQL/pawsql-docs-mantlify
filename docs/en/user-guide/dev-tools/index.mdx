@@ -9,23 +9,20 @@ product: pawsql
 status: published
 language: en
 translationKey: user-guide-dev-tools-index
+localeOf: user-guide-dev-tools-index
 ---
 
-PawSQL Client brings SQL review and optimization into the tools developers already use. Depending on the integration, PawSQL can review a statement before DBeaver executes it or return rewrites, index recommendations, and validation evidence from a code editor.
+PawSQL extensions bring SQL review and optimization into the tools developers already use. Depending on the integration, PawSQL can review a statement before DBeaver executes it or return rewrites, index recommendations, and validation evidence from a code editor.
 
 ## Available integrations
 
 | Integration | Environment | Primary workflow |
 | --- | --- | --- |
-| PawSQL Client for DBeaver | DBeaver | Pre-execution SQL review and risk confirmation |
-| PawSQL Client for JetBrains | IntelliJ IDEA, PyCharm, GoLand, WebStorm, PhpStorm, DataSpell, Android Studio, and compatible IntelliJ-based IDEs | Optimize selected SQL, files, or folders |
+| PawSQL for DBeaver | DBeaver | Pre-execution SQL review and risk confirmation |
 | PawSQL for DataGrip | DataGrip | Pre-execution review in the database console, and optimization of selected SQL |
-| PawSQL Client for VS Code | Visual Studio Code | Optimize SQL within source and SQL files |
+| PawSQL for JetBrains | IntelliJ IDEA, PyCharm, GoLand, WebStorm, PhpStorm, DataSpell, Android Studio, and compatible IntelliJ-based IDEs | Optimize selected SQL |
+| PawSQL for VS Code | Visual Studio Code | Optimize SQL within source and SQL files |
 | PawSQL MCP | MCP-compatible AI coding tools | Optimize SQL through natural language |
-
-<Note>
-Earlier documentation and some commands use the name **PawSQL Advisor** for the JetBrains plugin. This guide uses **PawSQL Client for JetBrains** for the product family and retains legacy command names where they appear in the interface.
-</Note>
 
 ## Choose an integration
 
@@ -34,7 +31,6 @@ Earlier documentation and some commands use the name **PawSQL Advisor** for the 
 | Inspect risk immediately before a statement runs in a database client | DBeaver |
 | Review before execution and tune SQL in DataGrip | DataGrip |
 | Tune an individual query in IntelliJ IDEA or another JetBrains IDE | JetBrains |
-| Analyze SQL files, folders, or MyBatis Mapper input in batches | JetBrains |
 | Tune SQL in a lightweight editor or polyglot repository | VS Code |
 | Expose PawSQL tools to an AI coding environment | Use [PawSQL MCP](/en/user-guide/dev-tools/mcp) |
 
@@ -45,7 +41,7 @@ flowchart TD
     A["SQL in the editor"] --> B{"Developer intent"}
     B -->|Check before execution| C["DBeaver"]
     B -->|Review and tune in the console| H["DataGrip"]
-    B -->|Optimize project SQL| D["JetBrains"]
+    B -->|Tune a statement| D["JetBrains"]
     B -->|Tune the current statement| E["Visual Studio Code"]
     C --> F["Review or execution decision"]
     H --> G["Review and optimization results"]
@@ -69,7 +65,7 @@ Before you begin, obtain the PawSQL endpoint, an authorized account, and a works
     Review SQL before execution in the console and optimize selected SQL.
   </Card>
   <Card title="JetBrains integration" href="/en/user-guide/dev-tools/jetbrains" icon="code">
-    Optimize selected SQL, files, folders, and MyBatis Mapper input.
+    Optimize selected SQL in IntelliJ IDEA and other JetBrains IDEs.
   </Card>
   <Card title="Visual Studio Code integration" href="/en/user-guide/dev-tools/vscode" icon="code">
     Tune the current statement in source code or a SQL file.
@@ -94,4 +90,4 @@ An extension does not replace database authorization, change approval, backups, 
 
 ## Next step
 
-Install the extension first (see [Install IDE Extensions](/en/user-guide/installation/ide-plugins)), then open the guide for your client and complete its configuration. For the first check, use a sanitized, read-only statement with a predictable result to verify the endpoint, permissions, and workspace.
+Install the extension first (see [Install IDE Extensions](/en/user-guide/dev-tools/ide-plugins)), then open the guide for your client and complete its configuration. For the first check, use a sanitized, read-only statement with a predictable result to verify the endpoint, permissions, and workspace.

@@ -25,8 +25,8 @@ PawSQL can run as a public cloud service or inside your organization's environme
 | Your goal | Recommended setup | Next step |
 | --- | --- | --- |
 | Optimize a query as quickly as possible | PawSQL Cloud + web console | [Follow the quickstart](/en/getting-started/quickstart) |
-| Optimize SQL in DBeaver, IntelliJ IDEA, DataGrip, or VS Code | Cloud or private deployment + IDE extension | [Install an IDE extension](/en/user-guide/installation/ide-plugins) |
-| Keep SQL, DDL, and database metadata within your network | Private deployment + web or IDE | [Prepare a private deployment](/en/user-guide/installation/pawsql-server) |
+| Optimize SQL in DBeaver, IntelliJ IDEA, DataGrip, or VS Code | Cloud or private deployment + IDE extension | [Install an IDE extension](/en/user-guide/dev-tools/ide-plugins) |
+| Keep SQL, DDL, and database metadata within your network | Private deployment + web or IDE | [Prepare a private deployment](/en/user-guide/installation) |
 | Check SQL during code review or release | Cloud or private deployment + API/webhook | [Add a CI/CD quality gate](/en/use-cases/sql-quality-gate-cicd) |
 | Call SQL optimization from an AI coding assistant | Cloud or private deployment + MCP | [Use PawSQL MCP](/en/user-guide/dev-tools/mcp) |
 | Discover and govern slow SQL across production systems | Private deployment + performance patrol | [Explore slow-SQL governance](/en/use-cases/slow-sql-optimization) |
@@ -76,6 +76,8 @@ The deployment model determines where the service operates, which network bounda
 - PawSQL needs to connect to production or pre-production databases.
 - You need centralized identity, approval workflows, CI/CD, or internal platform integration.
 - Multiple teams, database instances, and review policies must be managed centrally.
+
+Private deployment is available as **Community** (free and self-hosted) and **Enterprise** (requires a license). See [PawSQL Community Edition](/en/user-guide/installation/community) and [PawSQL Enterprise Edition](/en/user-guide/installation/enterprise) for each.
 
 Before installation, confirm the required compute resources, operating system, network access, database connectivity, identity configuration, and product license. Requirements may vary by the delivered edition.
 
