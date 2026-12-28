@@ -251,6 +251,25 @@
             ]
           },
           {
+            "tab": "产品对比",
+            "icon": "scale",
+            "groups": [
+              {
+                "group": "工具选型与对比",
+                "icon": "git-compare",
+                "expanded": true,
+                "pages": [
+                  "product-comparison/sql-tool-comparison-2026",
+                  "product-comparison/pawsql-vs-eversql",
+                  "product-comparison/pawsql-vs-sqle",
+                  "product-comparison/pawsql-vs-sqm",
+                  "product-comparison/pawsql-vs-bytebase",
+                  "product-comparison/pawsql-vs-dbdoctor"
+                ]
+              }
+            ]
+          },
+          {
             "tab": "API 参考文档",
             "icon": "code",
             "expanded": true,

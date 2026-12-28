@@ -1,0 +1,220 @@
+---
+id: blog-pawsql-vs-eversql
+title: PawSQL vs EverSQL：都能改写 SQL，性能验证差在哪？
+description: 按 SQL 治理基础能力、自动 SQL 优化方向核心能力矩阵与交付属性，对比 EverSQL（现属 Aiven）与 PawSQL 的能力差异与选型场景。
+type: article
+subtype: blog
+layout: detail
+category: product-comparison
+status: published
+language: zh
+translationKey: blog-pawsql-vs-eversql
+product: pawsql
+authors:
+- pawsql
+tags:
+- 工具选型
+- SQL优化
+- 性能验证
+- EverSQL
+---
+
+## 结论先行（TL;DR）
+
+**一句话结论**：EverSQL（现属 Aiven）侧重 PostgreSQL/MySQL 单条 SQL 的免费在线优化；PawSQL 是覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的统一平台，强调工作空间上下文与效果验证。
+
+- **EverSQL / Aiven 更轻量**：只处理 PostgreSQL/MySQL、手动提供 SQL 与元数据、不需要建工作空间时，免费在线工具入口更轻；已有 Aiven 平台且需要连库持续监控时，可评估 Aiven AI Database Optimizer。
+- **PawSQL 更匹配**：需要工作空间上下文、优化前后验证、批量/日志/ORM 输入、私有化部署，或 Oracle/SQL Server/国产/分布式/Hive 等更多数据库时。
+- **两者都支持在线/IDE 提交单条 SQL**：EverSQL 提供 JetBrains 插件与 VS Code 扩展；PawSQL 提供 Web 控制台及 JetBrains、VS Code、DBeaver、DataGrip 插件，并用工作空间提供更完整的上下文、审核与验证。
+- **品类与证据边界**：EverSQL 定位为 SQL 优化工具而非 SQL 审核平台；审核、审批等治理维度属于品类差异，官方页面未见规则审核与优化前后验证说明（不支持）。
+
+> 对比范围与口径：本文主要对比 **Aiven SQL Query Optimizer**（EverSQL 品牌延续的免费在线工具），Aiven AI Database Optimizer 作为延伸说明；PawSQL 对比产品整体能力，另提供免费社区版。信息采集截止 2026-12-23，非性能排名；`不支持` 表示官方页面未见依据或明确不支持。
+
+### 30 秒选型
+
+| 更偏向 EverSQL / Aiven 的场景 | 更偏向 PawSQL 的场景 |
+|---|---|
+| 只处理 PostgreSQL/MySQL，手动提供 SQL + 元数据，不建工作空间 | 需要优化前后执行计划/代价验证 |
+| 希望使用免费在线工具、无需部署 | 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证一体化 |
+| 只需要 JetBrains / VS Code 上的轻量优化 | 需要工作空间上下文、批量/日志/ORM 输入，或更多数据库（20+） |
+| 已有 Aiven 平台且需要连库持续监控（AI Database Optimizer） | 需要私有化部署、免费社区版，或审批/CI/CD/MCP 集成 |
+
+## 1. 两个产品分别是什么
+
+### 1.1 EverSQL（Aiven）
+
+EverSQL 已并入 Aiven，eversql.com 首页现已标注“EverSQL is now a part of Aiven”。目前有两条产品线：
+
+- **Aiven SQL Query Optimizer**：官网描述为面向 PostgreSQL 与 MySQL 的免费在线 SQL 优化工具，提交 SQL 与元数据后可获得索引推荐与 SQL 重写建议；提供 JetBrains 插件与 VS Code 扩展；**不能直接连接数据库**，需要手动上传 SQL 语句与元数据。官方注明免费仅限 Early Availability 期间。
+- **Aiven AI Database Optimizer**：官方对比表列为“可无缝接入数据库、持续监控、高级性能洞察”，提供 30 天免费试用；它与免费在线工具是不同入口。
+
+EverSQL 官网还描述了性能传感器、冗余索引删除、模式优化等数据库层面的优化建议，但当前免费工具页面明确以单条 SQL 上传为主。
+
+### 1.2 PawSQL
+
+PawSQL 是面向开发、测试、DBA 与企业数据库治理团队的 SQL 工程与治理平台。与优化直接相关的能力包括：
+
+- **查询重写优化**：通过 SQL 解析、语义分析与优化规则，生成语义等价的优化 SQL。
+- **智能索引推荐**：结合谓词、Join、排序、聚合、选择性、已有索引与目标数据库执行计划，生成并验证索引方案。
+- **自动化性能验证**：比较优化前后的执行计划与 Cost，判断优化方案是否真正有效。
+- **基于工作空间的上下文**：通过数据库连接、上传 DDL 或手工输入 DDL 建立工作空间，使表、索引和统计信息贴近真实环境；支持从 SQL 文本、SQL 文件、数据库日志或 MyBatis Mapper 输入待优化 SQL。
+- **在线与 IDE 快速优化**：Web 控制台及 JetBrains、VS Code、DBeaver、DataGrip 插件均可直接提交选中的 SQL 获取审核、重写和索引建议；使用 DDL 建立工作空间时无需连接真实数据库，连接数据库后可获得更完整的统计信息与性能验证。
+- **多种使用入口**：Web 控制台、IDE 插件、API、Webhook、MCP。
+- **部署方式**：PawSQL Cloud 或私有部署；私有部署包含免费社区版与企业版（License）。
+
+以上能力与配额均以 PawSQL 站内文档口径为准。
+
+## 2. SQL 治理基础能力对照
+
+按总览页 [SQL 治理基础能力](/product-comparison/sql-tool-comparison-2026) 的六类共享基础对比（`✔` 官方明确支持，`△` 部分/依赖条件，`不支持` = 官方页面未见依据或明确不支持）：
+
+| 基础能力 | PawSQL | EverSQL / Aiven |
+|---|---|---|
+| 数据源与 SQL 方言覆盖 | ✔ 整体支持 20+ 种数据库；另提供免费社区版；支持分布式/Hive 专项 | ✔ PostgreSQL、MySQL（AI Database Optimizer 可接入数据库，范围以 Aiven 官方为准） |
+| SQL 解析与语义理解 | ✔ 统一 SQL 解析 + 语义分析 + 数据库元数据 + 数据库专项规则；支持存储过程等对象 | 不支持（官方未公开解析/语义细节；官网称使用 AI 算法进行自动改写） |
+| SQL 上下文与元数据获取 | ✔ 工作空间：连接数据库或上传/手工 DDL，获取表/索引/统计信息/执行计划 | △ 免费在线工具手动上传 SQL 与元数据，不连库；AI Database Optimizer 可接数据库持续监控 |
+| 输入形态与工作负载覆盖 | ✔ SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入（站内文档口径） | △ 单条 SQL + 元数据上传；批量/日志/ORM 输入不支持 |
+| SQL 治理对象模型 | ✔ 工作空间、审核工单、审批流（风险等级/多审核节点）、规则模板与历史记录 | 不支持（定位为 SQL 优化工具，未见规则/工单/审批等治理对象） |
+| 结果可解释性与可操作性 | ✔ 规则原因/修复建议/正反示例；SQL 位置与规则说明；重写与索引建议可执行 | △ 重写与索引建议及说明；问题位置/文档链接不支持 |
+
+## 3. 自动 SQL 优化方向核心能力矩阵
+
+沿用总览页 [自动 SQL 优化方向核心能力矩阵](/product-comparison/sql-tool-comparison-2026) 的维度：
+
+| 能力维度 | PawSQL | EverSQL / Aiven |
+|---|---|---|
+| 输入方式与上下文 | 工作空间（连接数据库 / 上传 DDL / 手工 DDL）；SQL 文本、SQL 文件、数据库日志、MyBatis Mapper | 免费在线工具手动上传 SQL + 元数据，不直接连库；AI Database Optimizer 可接数据库并持续监控 |
+| 支持数据库 | 整体支持 20+ 种数据库；另提供免费社区版 | PostgreSQL、MySQL |
+| SQL 重写 | ✔ 查询重写优化，文档称生成可执行优化 SQL | ✔ SQL query rewrite recommendation |
+| 索引推荐 | ✔ 智能索引推荐（候选生成、筛选、模拟、验证、存量索引检查） | ✔ Index recommendation；EverSQL 官网另提到冗余索引删除与模式优化 |
+| 执行计划 / 性能验证 | ✔ 执行计划分析与可视化；✔ 自动化性能验证（对比优化前后执行计划 + Cost） | 不支持（官方页面未见执行计划分析或优化前后对比验证说明） |
+
+> 说明：总览页中的“五层能力”术语仅作自动优化方向的能力参考；“执行计划分析”与“性能验证”在本表合并为一列并分别标注。
+
+## 4. 交付与采购属性
+
+以下属性用于部署、采购和长期使用判断，不属于 SQL 治理基础能力：
+
+| 属性 | PawSQL | EverSQL / Aiven |
+|---|---|---|
+| 部署形态与数据边界 | Cloud + 私有部署（企业版 License），另提供免费社区版 | SaaS（Aiven 平台）；当前公开资料未见私有化部署说明 |
+| 许可 / 费用 / 免费入口 | 商业；另提供免费社区版；Cloud 与企业版以官方为准 | 商业；Aiven SQL Query Optimizer 免费（Early Availability 期间）；Aiven AI Database Optimizer 提供 30 天免费试用；旧版 EverSQL 付费信息可能过时 |
+| 集成方式 | Web、IDE（DBeaver/IDEA/DataGrip/PyCharm/VS Code）、API/Webhook、MCP、CI/CD 连接器 | Web、JetBrains 插件、VS Code 扩展；Aiven 平台 |
+| 维护与时效 | 站内文档持续更新 | EverSQL 已并入 Aiven；免费工具处于 Early Availability 阶段，功能与商务条款可能变化 |
+
+## 5. 关键差异解读
+
+### 5.1 使用入口与上下文获取
+
+EverSQL 的免费在线工具设计为“提交 SQL + 元数据 → 返回改写与索引建议”，无需连接数据库；上手路径短，但需要使用者自行提供表和索引等上下文，官方没有说明会读取真实统计信息或执行计划。
+
+PawSQL 要求先建立工作空间：连接数据库、上传 DDL 或手工输入 DDL，使表、索引和统计信息接近真实环境；同时支持从 SQL 文件、日志与 MyBatis Mapper 批量输入工作负载。它更适合需要真实上下文和历史跟踪的优化任务，但也比“粘贴一条 SQL 即用”更重。
+
+### 5.2 重写与索引推荐
+
+两者官方页面都明确提供 SQL 重写建议与索引推荐，说明它们在自动优化方向都覆盖了“SQL 重写 + 索引推荐”。
+
+PawSQL 文档更具体地描述了重写的规则体系（子查询、谓词、Join、聚合、排序等）与索引推荐的多阶段流程（候选生成、筛选、模拟、验证、存量索引检查）；EverSQL 官方页面将其描述为基于 AI 的自动重写与索引建议，未展开算法细节。本文不对结果质量做性能排名。
+
+### 5.3 性能验证闭环
+
+根据 PawSQL 文档，其自动化性能验证会比较优化前后的执行计划与 Cost，用来判断重写或索引建议是否真正有效；官方强调“优化建议”与“验证有效”是两件事。
+
+Aiven SQL Query Optimizer 官方页面只列出索引推荐与 SQL 重写建议两项能力；该页面对比表将 Aiven AI Database Optimizer 列为持续监控与高级性能洞察，但截至采集日**未见优化前后执行计划/代价对比验证的明确说明**。若把“优化后确实更快”作为硬要求，需要向 Aiven 官方确认或在试用中验证。
+
+### 5.4 数据库与治理范围
+
+EverSQL 的公开支持范围为 PostgreSQL 与 MySQL。PawSQL 整体支持 20+ 种数据库，包括 MySQL、PostgreSQL、MariaDB、Oracle、SQL Server、Db2、openGauss、GaussDB、KingbaseES、达梦、MogDB、OceanBase、TDSQL、GoldenDB、PolarDB-X、Apache Hive 等（部分库/版本存在局部限制）；另提供免费社区版。
+
+如果环境包含 Oracle、SQL Server、国产数据库、分布式数据库或 Hive，EverSQL 官方支持范围无法覆盖；PawSQL 也需按具体数据库和版本核对能力矩阵。
+
+## 6. 按场景选型建议与双方适用边界
+
+| 场景 | 更适合 | 原因 |
+|---|---|---|
+| 只处理 PostgreSQL/MySQL，手动提供 SQL 与元数据、不建工作空间，希望免费在线自助优化 | EverSQL（Aiven SQL Query Optimizer） | 免费在线入口、无需部署；PawSQL 也提供在线/IDE 快速优化，但完整上下文与验证依赖工作空间 |
+| 在 Web/IDE 中提交单条 SQL 并希望结合工作空间上下文、审核与性能验证 | PawSQL | PawSQL 提供 Web 控制台与 JetBrains/VS Code/DBeaver/DataGrip 插件，支持 DDL 或数据库连接建立上下文；EverSQL 在线工具需手动上传元数据，不直接连库 |
+| 需要连接数据库持续监控并获取优化建议 | Aiven AI Database Optimizer（评估 30 天试用）；或 PawSQL（在线工作空间 + 治理） | 两者侧重不同：Aiven 偏持续监控与性能洞察，PawSQL 偏优化任务、验证与治理 |
+| 要求优化前后执行计划/代价验证 | PawSQL | 官方文档明确提供自动化性能验证；EverSQL 官方页面未见等价说明 |
+| 需要 SQL 审核 + 优化 + 验证的统一流程 | PawSQL | 同时覆盖 SQL 审核、查询重写、索引推荐与性能验证 |
+| 必须私有化部署、数据不出内网 | PawSQL（含免费社区版 / 企业版） | EverSQL 当前公开资料为 SaaS |
+| 需要 Oracle、SQL Server、国产/分布式数据库或 Hive | PawSQL（按数据库能力矩阵核对） | EverSQL 公开支持仅 PostgreSQL、MySQL |
+| 只需要单条 SQL 自助优化且预算有限 | EverSQL（Aiven 免费工具）；或 PawSQL（含免费社区版） | EverSQL 免费入口无需部署；PawSQL 还提供免费社区版；两者均提供在线/IDE 入口，按上下文和数据库范围选择 |
+
+```mermaid
+flowchart TD
+  A["选择 SQL 优化工具"] --> B{"是否只用 PostgreSQL / MySQL 且接受 SaaS？"}
+  B -->|是| C{"只需要单条 SQL 自助优化？"}
+  C -->|是| D["EverSQL / Aiven SQL Query Optimizer"]
+  C -->|否| E["对比 Aiven AI Database Optimizer 与 PawSQL"]
+  B -->|否| F{"是否需要私有化或更多数据库类型？"}
+  F -->|是| G["PawSQL（按数据库矩阵核对；另提供免费社区版）"]
+  F -->|否| H["评估其他竞品或组合方案"]
+```
+
+### 更适合 EverSQL / Aiven 的场景
+
+- 免费在线工具入口轻量，提交 SQL 与元数据即可获得优化建议，适合开发者个人自查。
+- 提供 JetBrains 与 VS Code 扩展，适合在 IDE 内顺手使用。
+- 背靠 Aiven 平台，可通过 AI Database Optimizer 接入持续监控与性能洞察。
+- 只用 PostgreSQL/MySQL，不需要审核、性能验证和私有化，学习成本低。
+
+### 更适合 PawSQL 的场景
+
+- 需要 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的一体化能力。
+- 希望在 Web 或 IDE 中直接提交单条 SQL 优化，同时复用工作空间上下文、审核能力或更多数据库覆盖。
+- 需要工作空间上下文，以及 SQL 文件、数据库日志、MyBatis Mapper 等批量输入。
+- 需要私有化部署，或使用 PawSQL 免费社区版。
+- 需要 Oracle、SQL Server、国产/分布式数据库或 Hive 等更多数据库类型（按能力矩阵核对）。
+- 需要审批流、CI/CD、API/Webhook、MCP 等治理与集成能力。
+
+### PawSQL 的边界与职责说明
+
+- **PawSQL 还提供免费社区版**；其他数据库与企业能力需要企业版。
+- PawSQL 的优化效果依赖工作空间上下文：官方建议准备与真实环境一致的表、索引和统计信息，因此在没有元数据/DDL 的纯单条 SQL 场景，使用门槛高于 EverSQL。
+- PawSQL 的自动审核不会执行 SQL，也不替代业务验证、数据库权限、变更审批、备份和回退机制。
+
+## 7. 常见问题（FAQ）
+
+### EverSQL 还是独立产品吗？
+
+EverSQL 已并入 Aiven，eversql.com 现在引导至 Aiven 的 SQL 优化工具。旧版 EverSQL 的付费方案、配额与价格信息可能已过时，建议以 Aiven 官网为准。
+
+### Aiven SQL Query Optimizer 与 Aiven AI Database Optimizer 有什么区别？
+
+Aiven SQL Query Optimizer 是免费在线工具，手动上传 SQL 与元数据，不直接连接数据库，提供索引推荐与 SQL 重写建议；Aiven AI Database Optimizer 可无缝接入数据库、持续监控并提供高级性能洞察，提供 30 天免费试用。
+
+### PawSQL 和 EverSQL 都能改写 SQL、推荐索引吗？
+
+两者官方页面都描述了 SQL 重写建议与索引推荐能力。差异在于 PawSQL 还提供工作空间上下文、SQL 审核、自动化性能验证与治理集成；EverSQL 的公开页面未见到对应的审核规则与前后验证说明。
+
+### SQL 优化效果如何验证？
+
+PawSQL 文档明确通过对比优化前后的执行计划与 Cost 做自动化性能验证；EverSQL/Aiven 当前官方页面未见等价的“优化前后对比验证”说明（不支持），如需要可向厂商确认或利用试用环境验证。
+
+### 这两个产品免费吗？
+
+Aiven SQL Query Optimizer 在 Early Availability 期间免费；Aiven AI Database Optimizer 提供 30 天免费试用。PawSQL 另提供免费社区版；PawSQL Cloud 与企业版以官方报价为准。
+
+### 支持哪些数据库？
+
+EverSQL/Aiven SQL Query Optimizer 官方明确支持 PostgreSQL、MySQL。PawSQL 整体支持 20+ 种数据库（部分库/版本存在局部限制）；另提供免费社区版，企业版需按能力矩阵核对。
+
+## 8. 方法与信息来源 / 更新记录
+
+本文按可核查的官方来源收集能力信息，采集截止 **2026-12-23**。竞品能力与定价可能变化，请以各厂商官方页面为准；本文不构成性能排名。
+
+**参考来源：**
+
+- EverSQL：[官网](https://www.eversql.com/) · [Aiven SQL Query Optimizer](https://aiven.io/tools/sql-query-optimizer)
+- PawSQL：[SQL 质量检查](/features/sql-review) · [查询重写优化](/features/automatic-sql-rewrite) · [智能索引推荐](/features/index-recommendation) · [自动化性能验证](/features/performance-validation) · [SQL 优化概览](/user-guide/optimization/index) · [支持的数据库](/getting-started/supported-databases) · [选择使用方式](/getting-started/choose-access)
+- 系列总览：[2026 年 SQL 审核与优化工具选型指南](/product-comparison/sql-tool-comparison-2026)
+
+### 更新记录
+
+| 日期 | 说明 |
+|---|---|
+| 2026-12-25 | 按“SQL 治理基础能力 + 自动 SQL 优化方向核心能力矩阵 + 交付与采购属性”重构对比页 |
+| 2026-12-23 | 初稿：完成 EverSQL/Aiven 信息核实 |
+
+*最后更新：2026-12*

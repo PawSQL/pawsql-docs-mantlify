@@ -1,0 +1,203 @@
+---
+id: blog-pawsql-vs-bytebase
+title: PawSQL vs Bytebase：SQL 审核与变更治理，关键差异在哪？
+description: 按 SQL 治理基础能力、SQL 审核与治理方向核心能力矩阵与交付属性，对比 Bytebase 与 PawSQL 的能力差异与选型场景。
+type: article
+subtype: blog
+layout: detail
+category: product-comparison
+status: published
+language: zh
+translationKey: blog-pawsql-vs-bytebase
+product: pawsql
+authors:
+- pawsql
+tags:
+- 工具选型
+- SQL审核
+- SQL治理
+- Bytebase
+---
+
+## 结论先行（TL;DR）
+
+**一句话结论**：Bytebase 是面向多引擎的数据库变更治理与 SQL 审核平台，强项在规则审核、Schema 变更流程、策略即代码与 Git/CI 集成；PawSQL 同样支持按风险等级配置审批流，并在 SQL 审核之外整合查询重写、智能索引推荐、自动化性能验证与生产治理。
+
+- **Bytebase 更匹配**：需要数据库变更治理（Schema 迁移、审批流、策略即代码、审计留痕）并覆盖多种 RDBMS/NoSQL/数据仓库引擎（官方支持 25+ 引擎）。
+- **PawSQL 更匹配**：需要 SQL 审核 + 查询重写 + 智能索引推荐 + 自动化性能验证 + 执行计划分析的一体化闭环，或需要 20+ 种关系型/国产/分布式/Hive 数据库与工作空间上下文。
+- **规则与优化边界**：Bytebase 官方称内置 100+ 条规则，提供 lint、Schema-aware 语义规则与策略审批，可标记缺失索引；改写、索引推荐与优化前后验证未见到官方说明（不支持）。PawSQL 站内规则元数据包含 220 条审核规则 + 40 条优化规则，并明确提供查询重写、智能索引推荐与自动化性能验证。
+- **许可与部署边界**：Bytebase 核心代码采用 MIT Expat，企业功能另有企业许可；Free 自托管版官方口径为 ≤20 seats、10 个数据库实例，支持自托管（Docker/K8s）与 Cloud。PawSQL 还提供免费社区版；整体支持 20+ 种数据库。
+
+### 30 秒选型
+
+| 更偏向 Bytebase 的场景 | 更偏向 PawSQL 的场景 |
+|---|---|
+| 需要数据库变更治理、Schema 迁移、审批流与策略即代码 | 需要 SQL 审核 + 查询重写 + 智能索引推荐 + 性能验证一体化 |
+| 覆盖 MySQL/PostgreSQL/Oracle/SQL Server 之外，还需要 MongoDB、Redis、Snowflake、BigQuery、ClickHouse、Doris 等引擎 | 需要 20+ 种关系型、国产/分布式与 Hive 数据库优化与治理 |
+| 需要 Git/CI（GitHub、GitLab、Bitbucket）中的 SQL 审核与数据库变更流程 | 需要工作空间上下文、SQL 文件/日志/MyBatis 输入与执行计划/性能验证 |
+| 希望使用核心 MIT Expat 许可的自托管或 Cloud 变更治理平台 | 需要 Cloud/私有部署、免费社区版，或审批流 + CI/CD/API/MCP 集成 |
+
+> 对比范围与口径：本文聚焦 SQL 审核与治理方向，对比 Bytebase 与 PawSQL；非性能排名。信息采集截止 2026-12-23；`✔` 表示官方明确支持，`△` 表示部分支持或依赖条件，`不支持` 表示官方页面未见依据或明确不支持。
+
+## 1. 两个产品分别是什么
+
+### 1.1 Bytebase
+
+Bytebase 是数据库变更治理与 SQL 审核平台，官方定位为面向研发团队和 AI Agent 的数据库治理平台，关注 Schema 迁移、数据修复、访问控制、审批与合规。
+
+- **SQL 审核**：官方页面称提供三层审核——lint（语法/风格/方言）、Schema-aware 语义规则（主键、禁止破坏性级联、命名规范、标记缺失索引等）与基于策略的审批；内置 100+ 条规则，可按严重级别、环境、项目与引擎配置。
+- **变更与审批**：支持风险分级审批（高风险语句交由审核人，安全变更可按策略自动通过）、策略即代码、完整评审记录；定价页/功能页列出数据库变更管理、Git-based schema migration、自动备份与一键回滚等能力。
+- **集成与部署**：支持 GitHub、GitLab、Bitbucket 中的 CI 审核（PR 评论与状态检查），提供 SQL Editor、Terraform、API 与 MCP；支持自托管（单 Docker 镜像 / K8s）与 Cloud。
+- **许可与数据库**：核心代码采用 MIT Expat，企业目录/企业功能代码另有企业许可；Free 自托管版官方口径为 ≤20 seats、10 个数据库实例，Enterprise 为定制年度定价。官方支持 25+ 引擎，包括 MySQL/Aurora、PostgreSQL/Aurora/AlloyDB、Oracle、SQL Server、MariaDB、TiDB、OceanBase、MongoDB、Redis、ClickHouse、Snowflake、BigQuery、Redshift、Hive、Doris、StarRocks、Trino 等。
+
+### 1.2 PawSQL
+
+PawSQL 是面向开发、测试、DBA 与企业数据库治理团队的 SQL 工程与治理平台，覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理。
+
+- **审核能力**：站内规则元数据包含 220 条审核规则与 40 条优化规则；支持语法、规范、安全与性能审核，结合 SQL 解析、语义分析、数据库元数据与数据库专项规则。
+- **优化能力**：查询重写优化、智能索引推荐、执行计划分析与可视化、自动化性能验证（对比优化前后执行计划与 Cost）。
+- **治理与集成**：工作空间、审核工单、审批流（支持按风险等级配置审批流与门禁，高风险走审核节点、低风险可按策略简化或自动通过，具体以站内配置为准；含提交复核、多审核节点、执行上线）、规则模板与历史记录；提供 IDE、CI/CD、API/Webhook、MCP 等入口。
+- **部署与范围**：PawSQL Cloud 或私有部署；私有部署包含免费社区版与企业版（License）。整体支持 20+ 种数据库。
+
+## 2. SQL 治理基础能力对照
+
+按总览页 [SQL 治理基础能力](/product-comparison/sql-tool-comparison-2026) 的六类共享基础对比（`✔` 官方明确支持，`△` 部分/依赖条件，`不支持` = 官方页面未见依据或明确不支持）：
+
+| 基础能力 | PawSQL | Bytebase |
+|---|---|---|
+| 数据源与 SQL 方言覆盖 | ✔ 整体支持 20+ 种数据库；另提供免费社区版；支持分布式/Hive 专项 | ✔ 25+ 引擎（MySQL/Aurora、PostgreSQL/Aurora/AlloyDB、Oracle、SQL Server、MariaDB、TiDB、OceanBase、MongoDB、Redis、ClickHouse、Snowflake、BigQuery、Redshift、Hive、Doris、StarRocks、Trino 等） |
+| SQL 解析与语义理解 | ✔ 统一 SQL 解析 + 语义分析 + 数据库元数据 + 数据库专项规则；支持存储过程等对象 | △ lint + Schema-aware 语义规则（主键、命名规范、破坏性变更等）；解析/语义实现深度未公开 |
+| SQL 上下文与元数据获取 | ✔ 工作空间：连接数据库或上传/手工 DDL，获取表/索引/统计信息/执行计划 | ✔ 连接数据库与 Schema 元数据（语义规则依赖 schema）；统计信息/执行计划获取范围不支持 |
+| 输入形态与工作负载覆盖 | ✔ SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入（站内文档口径） | △ SQL Editor、变更工作流、Git/CI 工件；批量日志/ORM 输入不支持 |
+| SQL 治理对象模型 | ✔ 工作空间、审核工单、审批流（风险等级/多审核节点）、规则模板与历史记录 | ✔ 项目/环境、Issue/变更工单、风险分级审批、策略即代码、审计追踪 |
+| 结果可解释性与可操作性 | ✔ 规则原因/修复建议/正反示例；SQL 位置与规则说明；重写与索引建议可执行 | ✔ 规则严重级别与作用范围可配置、评审记录留痕；改写/索引建议不支持 |
+
+## 3. SQL 审核与治理方向核心能力矩阵
+
+沿用总览页 [SQL 审核与治理方向核心能力矩阵](/product-comparison/sql-tool-comparison-2026) 的维度：
+
+| 能力维度 | PawSQL | Bytebase |
+|---|---|---|
+| 规则体系与审核深度 | ✔ 语法/规范/安全/性能审核；站内元数据 220 条审核规则 + 40 条优化规则；解析 + 语义分析 + 数据库专项规则，支持存储过程 | ✔ 100+ 内置规则、lint + Schema-aware 语义规则 + 策略审批；规则可按严重级别、环境、项目、引擎配置 |
+| 数据库覆盖 | 整体支持 20+ 种数据库（部分库/版本限制）；另提供免费社区版 | 25+ 引擎（RDBMS/NoSQL/数据仓库） |
+| 工单 / 审批 | ✔ 风险分级审批（风险等级门槛）+ 提交复核、多审核节点、执行上线 | ✔ 风险分级审批、策略即代码审批、完整评审记录与审计追踪 |
+| CI/CD 与 IDE 集成 | ✔ GitHub/GitLab/Coding 等 CI 连接器；DBeaver/IDEA/DataGrip/PyCharm/VS Code | ✔ GitHub/GitLab/Bitbucket CI（PR 评论/状态检查）、SQL Editor、Terraform、API、MCP；IDE 插件不支持 |
+| 附带优化能力（改写 / 索引 / 验证） | ✔ 查询重写 + 智能索引推荐 + 自动化性能验证 + 执行计划分析 | 不支持（语义规则可标记缺失索引，非索引推荐；官方页面未见改写或优化前后验证说明） |
+
+## 4. 交付与采购属性
+
+以下属性用于部署、采购和长期使用判断，不属于 SQL 治理基础能力：
+
+| 属性 | PawSQL | Bytebase |
+|---|---|---|
+| 部署形态与数据边界 | Cloud + 私有部署（企业版 License），另提供免费社区版 | 自托管（Docker/K8s）+ Cloud；核心 MIT Expat + 企业功能企业许可 |
+| 许可 / 版本 / 费用 | 商业；另提供免费社区版；Cloud 与企业版以官方为准 | 核心 MIT Expat + 企业许可；Free 自托管官方口径 ≤20 seats、10 个数据库实例；Enterprise 定制年度定价；Cloud 计划见官方定价页 |
+| 集成方式 | Web、IDE（DBeaver/IDEA/DataGrip/PyCharm/VS Code）、API/Webhook、MCP、CI/CD 连接器 | SQL Editor、变更工作流、GitHub/GitLab/Bitbucket CI、Terraform、API、MCP |
+| 维护与时效 | 站内文档持续更新 | GitHub 仓库活跃（官方页面显示近期更新）；Free/Enterprise 功能边界与定价以官方为准 |
+
+## 5. 关键差异解读
+
+### 5.1 规则体系与审核深度
+
+Bytebase 的 SQL 审核由 lint、Schema-aware 语义规则与策略审批组成，官方称内置 100+ 条规则，并可按严重级别、环境、项目与引擎配置。其审核特色在于**变更治理与规则即代码**。
+
+PawSQL 同样结合 SQL 解析、语义分析与数据库元数据，站内规则元数据为 220 条审核规则 + 40 条优化规则，并支持数据库专项规则与存储过程分析。两者规则设计目标不同：Bytebase 偏变更治理与工程流程，PawSQL 偏 SQL 质量、优化与验证的闭环。
+
+### 5.2 数据库覆盖与使用场景
+
+Bytebase 的官方支持范围覆盖 25+ 引擎，除主流关系型数据库外，还包含 MongoDB、Redis、Cassandra、Snowflake、BigQuery、Redshift、ClickHouse、Doris、StarRocks、Trino 等 NoSQL/数据仓库引擎，更适合多引擎数据库变更治理。
+
+PawSQL 整体支持 20+ 种数据库，侧重传统关系型、国产/分布式数据库与 Hive 的 SQL 审核、重写、索引推荐与性能验证；另提供免费社区版。选型时应先按目标数据库类型与版本核对支持清单。
+
+### 5.3 变更管理、审批与集成
+
+Bytebase 以数据库变更管理为核心，提供项目/环境、Issue/变更工单、策略即代码、Git-based schema migration、GitHub/GitLab/Bitbucket CI、Terraform/API/MCP 等能力；适合把数据库变更纳入 GitOps/CI 流程的团队。
+
+PawSQL 同样提供按风险等级配置的审批流与门禁（高风险走审核节点、低风险可按策略简化或自动通过，具体以站内配置为准），以及工作空间、审核工单、提交复核、多审核节点、执行上线、CI/CD 连接器、IDE 插件与 API/Webhook/MCP。**风险分级审批并非 Bytebase 独有**；两者的差异更多在数据库变更治理、Schema 版本管理与 GitOps/CI 深度。若团队需要完整的数据库变更执行与 schema 版本管理，还需结合具体的变更平台能力评估。
+
+### 5.4 优化与验证闭环
+
+Bytebase 官方 SQL Review 页面未见到 SQL 改写、索引推荐或优化前后执行计划/代价对比验证的说明（不支持）；其语义规则中的“标记缺失索引”属于审核检查，不等同于索引推荐。
+
+PawSQL 文档明确提供查询重写优化、智能索引推荐、执行计划分析与自动化性能验证（对比优化前后执行计划与 Cost）。如果选型目标是“审核发现问题并继续完成可执行优化与验证”，PawSQL 的闭环更完整；如果重点是数据库变更治理、多引擎覆盖与 CI/审批流程，Bytebase 更匹配。
+
+## 6. 按场景选型建议与双方适用边界
+
+| 场景 | 更适合 | 原因 |
+|---|---|---|
+| 需要数据库变更治理、Schema 迁移与策略即代码 | Bytebase | 官方定位为数据库变更治理平台，提供项目/环境、Issue/变更工单、策略即代码与 Git-based schema migration；风险分级审批 PawSQL 同样支持 |
+| 需要覆盖 MongoDB、Redis、Snowflake、BigQuery、ClickHouse、Doris 等非传统关系型引擎 | Bytebase | 官方支持 25+ 引擎（RDBMS/NoSQL/数据仓库） |
+| 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证一体化 | PawSQL | 同一平台集成 SQL 审核、查询重写、智能索引推荐、执行计划分析与自动化性能验证 |
+| 需要工作空间上下文、SQL 文件/日志/ORM 输入 | PawSQL | 工作空间支持数据库连接或 DDL 建模；输入支持 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper |
+| 需要 Oracle、SQL Server、国产/分布式数据库或 Hive 的优化与治理 | PawSQL | 整体支持 20+ 种数据库，覆盖关系型、国产/分布式与 Hive |
+| 需要 Cloud/私有部署、免费社区版或审批流 + IDE/CI/CD/MCP 集成 | PawSQL；Bytebase | PawSQL 提供 Cloud + 私有部署，另提供免费社区版；Bytebase 提供自托管/Cloud 与 Free 自托管额度（≤20 seats、10 实例），按部署与流程需求选择 |
+
+```mermaid
+flowchart TD
+  A["选择 SQL 审核治理工具"] --> B{"重点是否是数据库变更治理 / Schema 迁移与审批流？"}
+  B -->|是| C["Bytebase"]
+  B -->|否| D{"是否需要 SQL 重写、索引推荐与性能验证一体化？"}
+  D -->|是| E["PawSQL"]
+  D -->|否| F{"是否需要覆盖 NoSQL / 数据仓库等 25+ 引擎？"}
+  F -->|是| G["Bytebase（按引擎与权限核对）"]
+  F -->|否| H["Bytebase / PawSQL 按数据库与部署需求核对"]
+```
+
+### 更适合 Bytebase 的场景
+
+- 需要数据库变更治理、Schema 迁移、审批流、策略即代码与审计追踪。
+- 需要覆盖 MongoDB、Redis、Snowflake、BigQuery、ClickHouse、Doris、StarRocks 等 NoSQL/数据仓库引擎。
+- 需要 Git/CI（GitHub、GitLab、Bitbucket）中的 SQL 审核与数据库变更流程。
+- 接受核心 MIT Expat + 企业许可的许可模式，并可使用 Free 自托管额度（≤20 seats、10 实例）或 Cloud。
+
+### 更适合 PawSQL 的场景
+
+- 需要 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的一体化闭环。
+- 需要工作空间上下文，以及 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入。
+- 需要 Oracle、SQL Server、国产/分布式数据库或 Hive 等 20+ 种数据库的优化与治理。
+- 需要 Cloud 与私有部署，PawSQL 另提供免费社区版。
+
+### 双方边界与职责说明
+
+- **Bytebase**：官方 SQL Review 页面未见 SQL 改写、索引推荐或优化前后验证说明（不支持）；Free 自托管额度为官方口径（≤20 seats、10 实例），Enterprise 功能与定价以官方为准；Git/CI 变更治理不等于 SQL 优化引擎。
+- **PawSQL**：另提供免费社区版；优化效果依赖工作空间上下文；自动审核不会执行 SQL，也不替代业务验证、数据库权限、变更审批、备份和回退机制。
+
+## 7. 常见问题（FAQ）
+
+### Bytebase 支持哪些数据库？
+
+Bytebase 官方支持列表覆盖 25+ 引擎，包括 MySQL/Aurora、PostgreSQL/Aurora/AlloyDB、Oracle、SQL Server、MariaDB、TiDB、OceanBase、MongoDB、Redis、ClickHouse、Snowflake、BigQuery、Redshift、Hive、Doris、StarRocks、Trino 等；具体版本下限见官方支持列表。
+
+### Bytebase 的免费额度是多少？
+
+按 Bytebase 官方定价页，Free 自托管版为 ≤20 seats、10 个数据库实例；Enterprise 为定制年度定价。Cloud 计划与功能边界以官方定价页为准。
+
+### Bytebase 支持 SQL 重写、索引推荐或性能验证吗？
+
+官方 SQL Review 页面描述了 lint、Schema-aware 语义规则与策略审批，语义规则可“标记缺失索引”，但未见到 SQL 改写、索引推荐或优化前后执行计划/代价对比验证说明（不支持）。PawSQL 明确提供查询重写、智能索引推荐与自动化性能验证。
+
+### Bytebase 和 PawSQL 都支持 SQL 审核吗？
+
+两者都支持 SQL 审核与风险分级审批。Bytebase 以 lint + 语义规则 + 策略审批与 25+ 引擎数据库变更治理见长；PawSQL 同样支持按风险等级配置审批流与门禁，并进一步提供查询重写、智能索引推荐、执行计划分析与自动化性能验证。
+
+### 如何选择 Bytebase 和 PawSQL？
+
+如果需要数据库变更治理、Schema 迁移、策略即代码与多引擎（含 NoSQL/数据仓库）覆盖，优先评估 Bytebase；如果需要 SQL 审核 + 优化 + 验证一体化，或需要 Oracle/国产/分布式/Hive 等数据库的 SQL 优化与治理，优先评估 PawSQL。最终请结合目标数据库、部署方式与自有 SQL 样本做 PoC。
+
+## 8. 方法与信息来源 / 更新记录
+
+本文按可核查的官方来源收集能力信息，采集截止 **2026-12-23**。竞品能力与定价可能变化，请以各厂商官方页面为准；本文不构成性能排名。
+
+**参考来源：**
+
+- Bytebase：[SQL Review](https://www.bytebase.com/sql-review/) · [支持的数据库](https://www.bytebase.com/docs/introduction/supported-databases/) · [定价](https://www.bytebase.com/pricing/) · [LICENSE](https://github.com/bytebase/bytebase/blob/main/LICENSE)
+- PawSQL：[SQL 质量检查](/features/sql-review) · [查询重写优化](/features/automatic-sql-rewrite) · [智能索引推荐](/features/index-recommendation) · [自动化性能验证](/features/performance-validation) · [SQL 质量门禁](/user-guide/rules-policy/quality-gate) · [支持的数据库](/getting-started/supported-databases) · [选择使用方式](/getting-started/choose-access)
+- 系列总览：[2026 年 SQL 审核与优化工具选型指南](/product-comparison/sql-tool-comparison-2026)
+
+### 更新记录
+
+| 日期 | 说明 |
+|---|---|
+| 2026-12-25 | 初稿：按“SQL 治理基础能力 + SQL 审核与治理方向核心能力矩阵 + 交付与采购属性”撰写 |
+
+*最后更新：2026-12*
