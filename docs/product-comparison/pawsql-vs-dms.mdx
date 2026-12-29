@@ -1,0 +1,208 @@
+---
+id: blog-pawsql-vs-dms
+title: PawSQL vs DMS：阿里云 SQL 审核与变更工单，怎么选？
+description: 按 SQL 治理基础能力、SQL 审核与治理方向核心能力矩阵与交付属性，对比阿里云 DMS 与 PawSQL 的能力差异与选型场景。
+type: article
+subtype: blog
+layout: detail
+category: product-comparison
+status: published
+language: zh
+translationKey: blog-pawsql-vs-dms
+product: pawsql
+authors:
+- pawsql
+owners:
+- pawsql
+lastReviewed: 2026-12-29
+tags:
+- 工具选型
+- SQL审核
+- SQL治理
+- DMS
+---
+
+## 结论先行（TL;DR）
+
+**一句话结论**：阿里云 DMS 是数据管理平台，强在云上 SQL 审核工单、安全规则、审批与 DBA 复核；PawSQL 是覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的统一平台。
+
+- **DMS 更匹配**：数据库主要在阿里云，希望直接在 DMS 5.0 控制台提交 SQL 审核工单、按安全规则审核并通过审批流程发布，覆盖 RDS MySQL、PolarDB、AnalyticDB MySQL、RDS MariaDB、Oracle、PolarDB PG、OceanBase 等。
+- **PawSQL 更匹配**：需要 SQL 审核 + 查询重写 + 智能索引推荐 + 自动化性能验证 + 执行计划分析的一体化闭环，或需要工作空间上下文、20+ 种数据库、私有化/免费社区版与 IDE/CI-CD/API/MCP 集成。
+- **共同覆盖**：两者都能对 SQL 进行规则审核并给出索引推荐/优化建议，并支持工单审批；DMS 偏云上审核工单与发布流程，PawSQL 偏工作空间、优化闭环与多库统一治理。
+- **边界差异**：DMS 官方 SQL 审核文档以工单审核、安全规则、人工调整 SQL 与审批为主；官方页面未见到 SQL 改写、自动化性能验证、IDE/CI-CD/MCP 集成说明（不支持）。其 SQL 审核覆盖官方列出的 9 类数据库/引擎。
+
+### 30 秒选型
+
+| 更偏向阿里云 DMS 的场景 | 更偏向 PawSQL 的场景 |
+|---|---|
+| 数据库主要在阿里云，希望在 DMS 5.0 内提交 SQL 审核工单 | 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证的一体化闭环 |
+| 需要安全规则自定义、工单审批与 DBA 复核流程 | 需要工作空间上下文、SQL 文件/日志/MyBatis 输入与执行计划分析 |
+| 审核引擎覆盖 RDS MySQL、PolarDB、AnalyticDB、RDS MariaDB、Oracle、PolarDB PG、OceanBase 等 | 需要 Oracle、SQL Server、DB2、国产/分布式或 Hive 等 20+ 种数据库 |
+| 接受阿里云控制台 SaaS，且以审核工单与发布流程为主 | 需要 Cloud/私有部署、免费社区版，或审批流/IDE/CI-CD/API/MCP 集成 |
+
+> 对比范围与口径：本文聚焦 SQL 审核与治理方向，对比阿里云 DMS 与 PawSQL；非性能排名。信息采集截止 2026-12-23；`✔` 表示官方明确支持，`△` 表示部分支持或依赖条件，`不支持` 表示官方页面未见依据或明确不支持。
+
+## 1. 两个产品分别是什么
+
+### 1.1 阿里云 DMS
+
+DMS（Data Management Service，数据管理平台）是阿里云提供的数据库开发与数据管理平台，DMS 5.0 提供 SQL 审核、数据库开发、工单审批等能力。
+
+- **SQL 审核工单**：支持上传 SQL 文件（可多个）或输入文本，支持 iBatis/MyBatis XML 与 txt；系统解析 SQL 并按当前数据库安全规则逐条审核，结果包含必须改进、潜在问题、建议改进与索引推荐。
+- **审核状态与审批**：检测通过/不通过、人工通过/人工不通过、解析异常、等待分析；可单击“调整 SQL”修改语句，提交审批后由管理员或 DBA 确认，审批通过后流程结束。
+- **安全规则**：可在安全规则中自定义 SQL 规范（例如表要有主键、限制主键列类型与主键包含列个数等），结合优化建议对 SQL 进行审核。
+- **数据库范围**：官方 SQL 审核文档列出的数据库类型包括 RDS MySQL、PolarDB MySQL、AnalyticDB for MySQL、其他来源 MySQL、RDS MariaDB、PolarDB 分布式版、Oracle、PolarDB PostgreSQL（兼容 Oracle）、OceanBase。
+- **部署与计费**：阿里云 DMS 5.0 云端服务；计费以阿里云官方为准；私有化部署、SQL 改写、自动化性能验证、IDE/CI-CD/MCP 集成未见官方说明（不支持）。
+
+### 1.2 PawSQL
+
+PawSQL 是面向开发、测试、DBA 与企业数据库治理团队的 SQL 工程与治理平台，覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理。
+
+- **审核能力**：站内规则元数据包含 220 条审核规则与 40 条优化规则；支持语法、规范、安全与性能审核，结合 SQL 解析、语义分析、数据库元数据与数据库专项规则。
+- **优化能力**：查询重写优化、智能索引推荐、执行计划分析与可视化、自动化性能验证（对比优化前后执行计划与 Cost）。
+- **治理与集成**：工作空间、审核工单、审批流（风险等级门槛、提交复核、多审核节点、执行上线）、规则模板与历史记录；提供 IDE、CI/CD、API/Webhook、MCP 等入口。
+- **部署与范围**：PawSQL Cloud 或私有部署；私有部署包含企业版（License），另提供免费社区版。整体支持 20+ 种数据库。
+
+### 1.3 审核与变更工作流对比
+
+| 阶段 | 阿里云 DMS | PawSQL |
+|---|---|---|
+| 1. 提交 SQL | 在 DMS 5.0 提交 SQL 审核工单，上传 SQL 文件或输入 iBatis/MyBatis XML、txt | 在工作空间提交 SQL / 文件 / 日志 / MyBatis |
+| 2. 规则审核 | 按当前数据库安全规则逐条审核，返回必须改进/潜在问题/建议改进与索引推荐 | SQL 审核（规则 + 语义分析 + 数据库专项规则） |
+| 3. 调整与复核 | 可调整 SQL、人工通过/不通过，提交审批并由管理员或 DBA 复核 | 查询重写 + 智能索引推荐；自动化性能验证（执行计划 + Cost） |
+| 4. 发布与集成 | DMS 控制台工单审批；IDE/CI-CD/MCP 集成不支持 | 审批流 / IDE / CI-CD / API/Webhook / MCP |
+
+## 2. SQL 治理基础能力对照
+
+按总览页 [SQL 治理基础能力](/product-comparison/sql-tool-comparison-2026) 的六类共享基础对比（`✔` 官方明确支持，`△` 部分/依赖条件，`不支持` = 官方页面未见依据或明确不支持）：
+
+| 基础能力 | PawSQL | 阿里云 DMS |
+|---|---|---|
+| 数据源与 SQL 方言覆盖 | ✔ 整体支持 20+ 种数据库；另提供免费社区版；支持分布式/Hive 专项 | ✔ SQL 审核支持 RDS MySQL、PolarDB MySQL、AnalyticDB MySQL、其他来源 MySQL、RDS MariaDB、PolarDB 分布式版、Oracle、PolarDB PG（兼容 Oracle）、OceanBase |
+| SQL 解析与语义理解 | ✔ 统一 SQL 解析 + 语义分析 + 数据库元数据 + 数据库专项规则；支持存储过程等对象 | △ SQL 解析与逐条审核（官方 SQL 审核文档）；语义分析实现细节未公开 |
+| SQL 上下文与元数据获取 | ✔ 工作空间：连接数据库或上传/手工 DDL，获取表/索引/统计信息/执行计划 | ✔ 数据库实例/库表元数据（SQL 审核需库查询权限）；执行计划获取不支持 |
+| 输入形态与工作负载覆盖 | ✔ SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入（站内文档口径） | ✔ 上传 SQL 文件（多个）、iBatis/MyBatis XML、txt 文件 |
+| SQL 治理对象模型 | ✔ 工作空间、审核工单、审批流（风险等级/多审核节点）、规则模板与历史记录 | ✔ SQL 审核工单、安全规则、人工审核/人工通过或不通过、审批与 DBA 复核 |
+| 结果可解释性与可操作性 | ✔ 规则原因/修复建议/正反示例；SQL 位置与规则说明；重写与索引建议可执行 | ✔ 必须改进/潜在问题/建议改进 + 索引推荐；支持调整 SQL；自动化改写与性能验证不支持 |
+
+## 3. SQL 审核与治理方向核心能力矩阵
+
+沿用总览页 [SQL 审核与治理方向核心能力矩阵](/product-comparison/sql-tool-comparison-2026) 的维度：
+
+| 能力维度 | PawSQL | 阿里云 DMS |
+|---|---|---|
+| 规则体系与审核深度 | ✔ 语法/规范/安全/性能审核；站内元数据 220 条审核规则 + 40 条优化规则；解析 + 语义分析 + 数据库专项规则，支持存储过程 | ✔ SQL 审核工单 + 安全规则 + 自定义规范（如主键、主键列类型/个数等）；按当前数据库安全规则逐条审核 |
+| 数据库覆盖 | 整体支持 20+ 种数据库（部分库/版本限制）；另提供免费社区版 | 官方 SQL 审核文档列出 9 类数据库/引擎 |
+| 工单 / 审批 | ✔ 审批流配置：风险等级门槛、提交复核、多审核节点、执行上线 | ✔ 工单审批、管理员或 DBA 复核、人工通过/不通过 |
+| CI/CD 与 IDE 集成 | ✔ GitHub/GitLab/Coding 等 CI 连接器；DBeaver/IDEA/DataGrip/PyCharm/VS Code | 控制台；IDE/CI-CD/MCP 集成不支持 |
+| 附带优化能力（改写 / 索引 / 验证） | ✔ 查询重写 + 智能索引推荐 + 自动化性能验证 + 执行计划分析 | △ 审核结果含索引推荐与优化建议；提供优化建议、人工调整 SQL；改写/验证不支持 |
+
+## 4. 交付与采购属性
+
+以下属性用于部署、采购和长期使用判断，不属于 SQL 治理基础能力：
+
+| 属性 | PawSQL | 阿里云 DMS |
+|---|---|---|
+| 部署形态与数据边界 | Cloud + 私有部署（企业版 License，另提供免费社区版） | 阿里云 SaaS（DMS 5.0）；私有化部署以阿里云官方为准 |
+| 许可 / 版本 / 费用 | 商业；另提供免费社区版；Cloud 与企业版以官方为准 | 商业；计费以阿里云官方为准 |
+| 集成方式 | Web、IDE（DBeaver/IDEA/DataGrip/PyCharm/VS Code）、API/Webhook、MCP、CI/CD 连接器 | DMS 控制台与工单审批；IDE/CI-CD/MCP 集成不支持 |
+| 维护与时效 | 站内文档持续更新；社区版能力边界见官方文档 | 阿里云文档持续更新；SQL 审核支持范围按数据库类型与版本不同 |
+
+## 5. 关键差异解读
+
+### 5.1 审核工单流程：DMS 云控制台工单 vs PawSQL 工作空间闭环
+
+DMS 的 SQL 审核以工单为单位：提交 SQL 文件或文本，按当前数据库安全规则逐条审核，返回必须改进、潜在问题、建议改进与索引推荐；支持调整 SQL、人工通过/不通过，并提交审批由管理员或 DBA 复核。它更适合已经在阿里云 DMS 中管理数据库开发与发布流程的团队。
+
+PawSQL 通过工作空间支持连接数据库、上传/手工 DDL、SQL 文件、数据库日志与 MyBatis Mapper 输入，并把审核、查询重写、智能索引推荐、执行计划分析与自动化性能验证放在同一上下文中。
+
+### 5.2 数据库覆盖与生态范围
+
+DMS 官方 SQL 审核文档列出的数据库类型包括 RDS MySQL、PolarDB MySQL、AnalyticDB for MySQL、其他来源 MySQL、RDS MariaDB、PolarDB 分布式版、Oracle、PolarDB PostgreSQL（兼容 Oracle）、OceanBase，共 9 类数据库/引擎。
+
+PawSQL 整体支持 20+ 种数据库，覆盖传统关系型（含 SQL Server、Db2）、国产/分布式数据库与 Hive。若环境包含 DMS 审核清单之外的数据库，或需要跨云/私有化统一治理，PawSQL 更匹配。
+
+### 5.3 优化建议与效果验证
+
+DMS 的 SQL 审核返回索引推荐与优化建议，支持人工调整 SQL；官方 SQL 审核文档未见到 SQL 改写、自动化性能验证或执行计划对比说明（不支持）。
+
+PawSQL 明确提供查询重写优化、智能索引推荐、执行计划分析与自动化性能验证（对比优化前后执行计划与 Cost）。若重点是“审核发现问题后生成可执行方案并验证效果”，PawSQL 更完整；若重点是阿里云 DMS 内的 SQL 审核工单与审批发布流程，DMS 更直接。
+
+### 5.4 集成与部署边界
+
+DMS 是阿里云 SaaS 服务（DMS 5.0），提供控制台与工单审批；官方页面未见到 IDE 插件、CI/CD 连接器、MCP 或私有化部署说明（私有化以阿里云官方为准），自动化改写与性能验证也不支持。
+
+PawSQL 提供 Cloud/私有部署（另提供免费社区版）、IDE 插件、CI/CD 连接器、API/Webhook、MCP 与审批流配置，适合需要统一 SQL 治理平台的团队。
+
+## 6. 按场景选型建议与双方适用边界
+
+| 场景 | 更适合 | 原因 |
+|---|---|---|
+| 数据库主要在阿里云，希望在 DMS 5.0 内提交 SQL 审核工单并走审批流程 | 阿里云 DMS | 官方 SQL 审核工单支持安全规则、逐条审核、索引推荐与 DBA 复核 |
+| 需要上传 SQL 文件 / MyBatis XML / txt，按安全规则审核 | 阿里云 DMS | 官方文档明确支持上述输入与审核结果状态 |
+| 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证一体化 | PawSQL | 同一平台集成 SQL 审核、查询重写、智能索引推荐、执行计划分析与自动化性能验证 |
+| 需要 Oracle、SQL Server、DB2、国产/分布式或 Hive 等 20+ 种数据库 | PawSQL | 整体支持 20+ 种数据库，覆盖传统关系型、国产/分布式与 Hive |
+| 需要工作空间上下文、SQL 文件/日志/MyBatis 输入与执行计划 | PawSQL | 工作空间支持数据库连接或 DDL 建模；输入支持 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper |
+| 需要私有化部署、免费社区版或审批流/IDE/CI-CD/API/MCP 集成 | PawSQL | Cloud + 私有部署（另提供免费社区版）；提供审批流、IDE、CI-CD、API/Webhook 与 MCP |
+
+```mermaid
+flowchart TD
+  A["选择 SQL 审核治理工具"] --> B{"数据库主要在阿里云 DMS 管理范围内？"}
+  B -->|是| C{"是否需要私有化、跨云或优化验证闭环？"}
+  C -->|否| D["阿里云 DMS（SQL 审核工单与审批）"]
+  C -->|是| E["PawSQL"]
+  B -->|否| F{"是否需要 Oracle/SQL Server/国产数据库或 IDE/CI-CD 集成？"}
+  F -->|是| G["PawSQL（按数据库能力矩阵核对）"]
+  F -->|否| H["阿里云 DMS / PawSQL 按场景核对"]
+```
+
+### 更适合阿里云 DMS 的场景
+
+- 数据库主要在阿里云，希望使用 DMS 5.0 控制台完成 SQL 审核工单与审批发布。
+- 需要安全规则自定义、逐条审核、人工通过/不通过、管理员或 DBA 复核。
+- 需要上传 SQL 文件、iBatis/MyBatis XML 或 txt，并获取必须改进/潜在问题/建议改进与索引推荐。
+- 接受阿里云 SaaS 控制台，且以审核工单与发布流程为主。
+
+### 更适合 PawSQL 的场景
+
+- 需要 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的一体化闭环。
+- 需要工作空间上下文，以及 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入。
+- 需要 Oracle、SQL Server、Db2、国产/分布式数据库或 Hive 等 20+ 种数据库。
+- 需要 Cloud/私有部署、免费社区版，或审批流/IDE/CI-CD/API/Webhook/MCP 集成。
+
+### 双方边界与职责说明
+
+- **阿里云 DMS**：阿里云 SaaS（DMS 5.0）；SQL 审核支持官方列出的 9 类数据库/引擎；审核结果包含索引推荐与优化建议，但不提供 SQL 改写或自动化性能验证（官方文档未见到）；IDE/CI-CD/MCP 集成不支持（官方页面未见）；私有化部署以阿里云官方为准。
+- **PawSQL**：优化效果依赖工作空间上下文；自动审核不会执行 SQL，也不替代业务验证、数据库权限、变更审批、备份和回退机制；另提供免费社区版。
+
+## 7. 常见问题（FAQ）
+
+### 阿里云 DMS 的 SQL 审核支持哪些数据库？
+
+官方文档列出：RDS MySQL、PolarDB MySQL、AnalyticDB for MySQL、其他来源 MySQL、RDS MariaDB、PolarDB 分布式版、Oracle、PolarDB PostgreSQL（兼容 Oracle）、OceanBase。
+
+### DMS 的 SQL 审核结果包含什么？
+
+官方文档说明：系统解析 SQL 并按当前数据库安全规则逐条审核，结果包含必须改进、潜在问题、建议改进与索引推荐；支持调整 SQL、人工通过/不通过，并可提交审批由管理员或 DBA 复核。
+
+### DMS 支持 SQL 重写、索引推荐和性能验证吗？
+
+DMS SQL 审核返回索引推荐与优化建议，支持人工调整 SQL；官方 SQL 审核文档未见到 SQL 改写或自动化性能验证说明（不支持）。PawSQL 明确提供查询重写、智能索引推荐与自动化性能验证。
+
+### DMS 和 PawSQL 都有审批流程吗？
+
+两者都支持审核工单与审批。DMS 支持 SQL 审核工单、人工通过/不通过与管理员或 DBA 复核；PawSQL 支持风险等级门槛、提交复核、多审核节点与执行上线。
+
+### 如何选择阿里云 DMS 和 PawSQL？
+
+如果数据库主要在阿里云，重点是 DMS 5.0 内的 SQL 审核工单、安全规则与审批发布，优先评估 DMS；如果需要 SQL 审核 + 优化 + 验证一体化、20+ 种数据库覆盖、私有化或审批流/IDE/CI-CD/MCP 集成，优先评估 PawSQL。建议结合目标数据库、审核规则与自有 SQL 样本做 PoC。
+
+## 8. 方法与信息来源
+
+本文按可核查的官方来源收集能力信息，采集截止 **2026-12-23**。竞品能力与定价可能变化，请以各厂商官方页面为准；本文不构成性能排名。
+
+**参考来源：**
+
+- 阿里云 DMS：[SQL 审核](https://help.aliyun.com/zh/dms/sql-review)
+- PawSQL：[SQL 质量检查](/features/sql-review) · [查询重写优化](/features/automatic-sql-rewrite) · [智能索引推荐](/features/index-recommendation) · [自动化性能验证](/features/performance-validation) · [SQL 质量门禁](/user-guide/rules-policy/quality-gate) · [PawSQL 社区版](/user-guide/installation/community) · [支持的数据库](/getting-started/supported-databases) · [选择使用方式](/getting-started/choose-access)
+- 系列总览：[2026 年 SQL 审核与优化工具选型指南](/product-comparison/sql-tool-comparison-2026)

@@ -1,0 +1,207 @@
+---
+id: blog-pawsql-vs-pganalyze
+title: PawSQL vs pganalyze：PostgreSQL 专项优化，差在哪？
+description: 按 SQL 治理基础能力、自动 SQL 优化方向核心能力矩阵与交付属性，对比 pganalyze 与 PawSQL 的能力差异与选型场景。
+type: article
+subtype: blog
+layout: detail
+category: product-comparison
+status: published
+language: zh
+translationKey: blog-pawsql-vs-pganalyze
+product: pawsql
+authors:
+- pawsql
+owners:
+- pawsql
+lastReviewed: 2026-12-29
+tags:
+- 工具选型
+- SQL优化
+- SQL诊断
+- pganalyze
+---
+
+## 结论先行（TL;DR）
+
+**一句话结论**：pganalyze 专注 PostgreSQL 的持续性能观测与顾问（Query / Index / VACUUM Advisor、EXPLAIN 分析）；PawSQL 是覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的统一平台，支持 20+ 种数据库。
+
+- **pganalyze 更匹配**：团队只使用 PostgreSQL，需要基于 `pg_stat_statements` 工作负载的持续索引建议、EXPLAIN 计划分析、VACUUM/表膨胀分析与持续性能观测。
+- **PawSQL 更匹配**：需要 SQL 审核 + 查询重写 + 智能索引推荐 + 自动化性能验证的一体化闭环，或需要工作空间上下文、20+ 种数据库、私有化/免费社区版与 IDE/CI-CD/API/MCP 集成。
+- **共同覆盖**：两者都能针对 PostgreSQL 提供索引建议与执行计划相关分析；pganalyze 强在持续工作负载观测，PawSQL 强在单条/批量 SQL 的优化方案与验证闭环。
+- **边界差异**：pganalyze 官方页面未见到 SQL 改写、规则审核或优化前后真实执行对比说明（不支持）；PawSQL 明确提供查询重写、智能索引推荐与自动化性能验证（对比优化前后执行计划 + Cost）。
+
+### 30 秒选型
+
+| 更偏向 pganalyze 的场景 | 更偏向 PawSQL 的场景 |
+|---|---|
+| 仅使用 PostgreSQL，需要持续观测与工作负载级索引建议 | 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证一体化闭环 |
+| 需要 Query / VACUUM Advisor 与 EXPLAIN 计划分析 | 需要工作空间上下文、SQL 文件/日志/MyBatis 输入与执行计划可视化 |
+| 接受 SaaS 或 Enterprise Server 自托管，并接受无免费版 | 需要 20+ 种关系型、国产/分布式与 Hive 数据库 |
+| 团队已有 PostgreSQL 监控与工作负载数据（`pg_stat_statements`） | 需要 Cloud/私有部署、免费社区版或审批流/IDE/CI-CD/API/MCP 集成 |
+
+> 对比范围与口径：本文聚焦自动 SQL 优化与 PostgreSQL 专项性能诊断，对比 pganalyze 与 PawSQL；非性能排名。信息采集截止 2026-12-23；`✔` 表示官方明确支持，`△` 表示部分支持或依赖条件，`不支持` 表示官方页面未见依据或明确不支持。
+
+## 1. 两个产品分别是什么
+
+### 1.1 pganalyze
+
+pganalyze 是面向 PostgreSQL 的性能分析与调优顾问平台，官方覆盖查询性能分析、基于工作负载的索引建议、VACUUM/表膨胀顾问与 EXPLAIN 计划分析。
+
+- **顾问能力**：Query Advisor 用于发现并修复 PostgreSQL 查询计划问题；Index Advisor / Indexing Engine 基于查询工作负载推荐单列与多列索引；VACUUM Advisor 提供表膨胀、freezing 与 VACUUM 性能相关建议。
+- **采集与执行计划**：通过 `pg_stat_statements` 采集查询工作负载统计，并结合 Schema 信息与统计信息运行 Indexing Engine；可通过 `auto_explain` 采集 EXPLAIN 计划并持续分析；What-If 分析使用假设索引估算代价，并考虑索引写入开销。
+- **其他能力**：支持 AWS、GCP、Azure 集成，提供 Workbooks、MCP Server（Preview，采集时可见）与 GraphQL API；仅面向 PostgreSQL。
+- **部署与费用**：SaaS 与 Enterprise Server 自托管；官方定价页提供 14 天免费试用，无免费版；Production $149/月（单台 PostgreSQL 服务器），Scale $399/月（4 台计费服务器，超出按台加收），Enterprise 按项目年度定价并支持自托管。
+
+### 1.2 PawSQL
+
+PawSQL 是面向开发、测试、DBA 与企业数据库治理团队的 SQL 工程与治理平台，覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理。
+
+- **审核能力**：站内规则元数据包含 220 条审核规则与 40 条优化规则；支持语法、规范、安全与性能审核，结合 SQL 解析、语义分析、数据库元数据与数据库专项规则。
+- **优化能力**：查询重写优化、智能索引推荐（候选生成、筛选、模拟、验证、存量索引检查）、执行计划分析与可视化、自动化性能验证（对比优化前后执行计划与 Cost）。
+- **治理与集成**：工作空间、审核工单、审批流、规则模板与历史记录；提供 IDE、CI/CD、API/Webhook、MCP 等入口。
+- **部署与范围**：PawSQL Cloud 或私有部署；私有部署包含企业版（License），另提供免费社区版。整体支持 20+ 种数据库。
+
+### 1.3 优化工作流对比（阶段对照表）
+
+| 阶段 | pganalyze | PawSQL |
+|---|---|---|
+| 1. 输入与上下文 | 连接 PostgreSQL，采集 pg_stat_statements / auto_explain / Schema 统计 | 连接数据库或 DDL 建立工作空间，提交 SQL 文件 / 日志 / MyBatis |
+| 2. 分析与建议 | Query / Index / VACUUM Advisor，工作负载级索引建议与 EXPLAIN 分析 | SQL 审核 + 查询重写 + 智能索引推荐 |
+| 3. 效果评估 | What-If 假设索引代价估算（事前分析） | 自动化性能验证：优化前后执行计划 + Cost |
+| 4. 落地与治理 | 顾问建议，人工实施 | 审批流 / CI/CD / API / MCP |
+
+## 2. SQL 治理基础能力对照
+
+按总览页 [SQL 治理基础能力](/product-comparison/sql-tool-comparison-2026) 的六类共享基础对比（`✔` 官方明确支持，`△` 部分/依赖条件，`不支持` = 官方页面未见依据或明确不支持）：
+
+| 基础能力 | PawSQL | pganalyze |
+|---|---|---|
+| 数据源与 SQL 方言覆盖 | ✔ 整体支持 20+ 种数据库；另提供免费社区版；支持分布式/Hive 专项 | ✔ 仅 PostgreSQL |
+| SQL 解析与语义理解 | ✔ 统一 SQL 解析 + 语义分析 + 数据库元数据 + 数据库专项规则；支持存储过程等对象 | △ 基于 PostgreSQL 查询统计与执行计划做分析（Query Advisor）；解析/语义实现细节未公开 |
+| SQL 上下文与元数据获取 | ✔ 工作空间：连接数据库或上传/手工 DDL，获取表/索引/统计信息/执行计划 | ✔ 接入数据库采集查询统计（pg_stat_statements）、EXPLAIN（auto_explain）与 Schema 统计 |
+| 输入形态与工作负载覆盖 | ✔ SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入（站内文档口径） | △ 连接数据库持续采集工作负载；手动文件/日志输入不支持 |
+| SQL 治理对象模型 | ✔ 工作空间、审核工单、审批流（风险等级/多审核节点）、规则模板与历史记录 | 不支持（定位为 PostgreSQL 性能监控与调优顾问） |
+| 结果可解释性与可操作性 | ✔ 规则原因/修复建议/正反示例；SQL 位置与规则说明；重写与索引建议可执行 | ✔ Index Advisor、Query Advisor、VACUUM Advisor 建议与 What-If 分析 |
+
+## 3. 自动 SQL 优化方向核心能力矩阵
+
+沿用总览页 [自动 SQL 优化方向核心能力矩阵](/product-comparison/sql-tool-comparison-2026) 的维度：
+
+| 能力维度 | PawSQL | pganalyze |
+|---|---|---|
+| 输入方式与上下文 | 工作空间（连接数据库 / 上传 DDL / 手工 DDL）；SQL 文本、SQL 文件、数据库日志、MyBatis Mapper | 接入数据库，采集查询统计（pg_stat_statements）、EXPLAIN（auto_explain）与 Schema 统计 |
+| 支持数据库 | 整体支持 20+ 种数据库；另提供免费社区版 | 仅 PostgreSQL |
+| SQL 重写 | ✔ 查询重写优化，文档称生成可执行优化 SQL | 不支持（官方页面未见 SQL 改写说明） |
+| 索引推荐 | ✔ 智能索引推荐（候选生成、筛选、模拟、验证、存量索引检查） | ✔ Indexing Engine / Index Advisor（工作负载级；What-If 假设索引分析） |
+| 执行计划 / 性能验证 | ✔ 执行计划分析与可视化；✔ 自动化性能验证（对比优化前后执行计划 + Cost） | ✔ EXPLAIN 计划分析（Query Advisor）；△ What-If 假设索引代价估算，非真实执行前后对比 |
+
+## 4. 交付与采购属性
+
+以下属性用于部署、采购和长期使用判断，不属于 SQL 治理基础能力：
+
+| 属性 | PawSQL | pganalyze |
+|---|---|---|
+| 部署形态与数据边界 | Cloud + 私有部署（企业版 License，另提供免费社区版） | SaaS + Enterprise Server 自托管 |
+| 许可 / 版本 / 费用 | 商业；另提供免费社区版；Cloud 与企业版以官方为准 | 商业；无免费版，提供 14 天免费试用；Production $149/月（单台 PostgreSQL，14 天历史）；Scale $399/月（4 台计费服务器，超出按 $100/台/月，35 天历史）；Enterprise 按项目年度定价并支持自托管 |
+| 集成方式 | Web、IDE（DBeaver/IDEA/DataGrip/PyCharm/VS Code）、API/Webhook、MCP、CI/CD 连接器 | AWS/GCP/Azure 集成、MCP Server（Preview）、GraphQL API；Enterprise Server 自托管；IDE/CI-CD 集成不支持 |
+| 维护与时效 | 站内文档持续更新；社区版能力边界见官方文档 | 专注 PostgreSQL；产品与定价以官方现行页面为准 |
+
+## 5. 关键差异解读
+
+### 5.1 覆盖范围：PostgreSQL 专项 vs 多数据库平台
+
+pganalyze 只面向 PostgreSQL，围绕查询工作负载、执行计划、索引与 VACUUM 提供深度顾问能力，适合 PostgreSQL 单库或集中 PostgreSQL 环境的团队。
+
+PawSQL 整体支持 20+ 种数据库，覆盖传统关系型、国产/分布式数据库与 Hive，并将 SQL 审核、查询重写、智能索引推荐与自动化性能验证整合在一个工作空间中。若团队同时存在 MySQL、Oracle、SQL Server 或国产数据库，PawSQL 的统一入口更有价值。
+
+### 5.2 采集方式与上下文：持续工作负载 vs 工作空间优化
+
+pganalyze 通过接入 PostgreSQL 持续采集 `pg_stat_statements`、`auto_explain` 等数据，并基于真实查询工作负载生成顾问建议；对离线 SQL 文件或发布前单条 SQL 的手动输入不支持。
+
+PawSQL 通过连接数据库或上传/手工 DDL 建立工作空间，获取表、索引、统计信息与执行计划；同时支持 SQL 文本、SQL 文件、数据库日志与 MyBatis Mapper 输入，适合在开发、测试和发布前阶段对单条或批量 SQL 做审核与优化，也适合已有工作负载的后续验证。
+
+### 5.3 索引推荐与效果验证
+
+pganalyze 的 Indexing Engine 基于完整查询工作负载、Schema 信息与统计信息评估多种索引组合，并通过 What-If 假设索引分析估算代价与索引写入开销；这属于事前估算，不是对真实执行前后执行计划的对比验证。
+
+PawSQL 的智能索引推荐包含候选生成、筛选、模拟、验证与存量索引检查，并可进一步与自动化性能验证结合：比较优化前后的执行计划与 Cost，判断重写或索引方案是否真正改善执行计划。若选型重点是“先在离线 SQL 上生成方案，再用真实执行计划验证”，PawSQL 的闭环更直接。
+
+### 5.4 SQL 审核与治理范围
+
+pganalyze 官方定位为 PostgreSQL 性能监控与调优顾问，公开页面未见到 SQL 规则审核、审批工单或 CI 质量门禁能力（不支持）；其 VACUUM Advisor 与 Query/Index Advisor 更偏运行期性能优化。
+
+PawSQL 提供 SQL 审核规则、工作空间、审核工单、审批流配置、CI/CD 连接器、IDE 插件与 MCP，可将 SQL 质量与性能治理前移到开发和发布流程。若团队除了 PostgreSQL 调优外，还需要审核、审批与多库治理，PawSQL 更匹配；若重点是 PostgreSQL 持续观测与索引建议，pganalyze 更专注。
+
+## 6. 按场景选型建议与双方适用边界
+
+| 场景 | 更适合 | 原因 |
+|---|---|---|
+| 仅使用 PostgreSQL，需要持续性能观测与工作负载级索引建议 | pganalyze | 采集 pg_stat_statements / auto_explain，提供 Index Advisor、Query Advisor、VACUUM Advisor 与 What-If 分析 |
+| 需要 EXPLAIN 计划分析与表膨胀/VACUUM 顾问 | pganalyze | 官方提供 Query Advisor、VACUUM Advisor 与基于 auto_explain 的执行计划分析 |
+| 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证一体化 | PawSQL | 同一平台覆盖 SQL 审核、查询重写、智能索引推荐、执行计划分析与自动化性能验证 |
+| 需要工作空间上下文、SQL 文件/日志/MyBatis 输入 | PawSQL | 工作空间支持数据库连接或 DDL 建模；输入支持 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper |
+| 需要 20+ 种数据库、国产/分布式/Hive 覆盖 | PawSQL | 整体支持 20+ 种数据库，覆盖传统关系型、国产/分布式与 Hive |
+| 需要 Cloud/私有部署、免费社区版或审批流 + IDE/CI-CD/API/MCP 集成 | PawSQL | Cloud + 私有部署；另提供免费社区版；提供审批流、IDE、CI/CD、API/Webhook 与 MCP |
+
+```mermaid
+flowchart TD
+  A["选择 PostgreSQL 性能优化工具"] --> B{"是否只需要 PostgreSQL 持续观测与工作负载级索引建议？"}
+  B -->|是| C["pganalyze"]
+  B -->|否| D{"是否需要 SQL 审核 + 重写 + 索引 + 性能验证一体化？"}
+  D -->|是| E["PawSQL"]
+  D -->|否| F{"是否需要多数据库覆盖与私有部署/免费社区版？"}
+  F -->|是| G["PawSQL"]
+  F -->|否| H["pganalyze / PawSQL 按场景核对"]
+```
+
+### 更适合 pganalyze 的场景
+
+- 只使用 PostgreSQL，希望持续采集查询工作负载并获取工作负载级索引建议。
+- 需要 Query Advisor、Index Advisor、VACUUM Advisor 与 EXPLAIN 计划分析。
+- 接受 SaaS 或 Enterprise Server 自托管，并接受无免费版（提供 14 天试用）。
+- 团队已有 PostgreSQL 性能监控数据与运维流程，重点在运行期性能优化。
+
+### 更适合 PawSQL 的场景
+
+- 需要 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的一体化闭环。
+- 需要工作空间上下文，以及 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入。
+- 需要 20+ 种数据库覆盖与国产/分布式/Hive 优化能力。
+- 需要 Cloud 与私有部署、免费社区版，或审批流 + IDE/CI-CD/API/MCP 集成。
+
+### 双方边界与职责说明
+
+- **pganalyze**：仅支持 PostgreSQL；官方页面未见到 SQL 改写、规则审核、审批工单或真实优化前后执行对比说明（不支持）；What-If 分析属于假设索引代价估算。
+- **PawSQL**：优化效果依赖工作空间上下文；自动审核不会执行 SQL，也不替代业务验证、数据库权限、变更审批、备份和回退机制；另提供免费社区版。
+
+## 7. 常见问题（FAQ）
+
+### pganalyze 支持哪些数据库？
+
+pganalyze 仅面向 PostgreSQL；PawSQL 整体支持 20+ 种数据库，并支持 PostgreSQL 专项优化。
+
+### pganalyze 免费吗？
+
+按 pganalyze 官方定价页，无免费版，提供 14 天免费试用；Production 起价 $149/月，Scale 为 $399/月，Enterprise 按项目年度定价并支持自托管。具体以官方定价页为准。
+
+### pganalyze 能做 SQL 改写或优化前后验证吗？
+
+pganalyze 官方页面描述的是 Query Advisor、Index Advisor、VACUUM Advisor 与 EXPLAIN 计划分析；未见到 SQL 改写或真实优化前后执行计划/代价对比说明（不支持）。其 What-If 分析是假设索引的代价估算。PawSQL 明确提供查询重写、智能索引推荐与自动化性能验证。
+
+### pganalyze 的索引建议和 PawSQL 有什么区别？
+
+pganalyze 的 Indexing Engine 基于持续采集的 PostgreSQL 查询工作负载做索引推荐，并使用 What-If 假设索引分析估算代价；PawSQL 的智能索引推荐基于工作空间 SQL 与元数据生成候选、筛选、模拟与验证，并可与自动化性能验证结合。
+
+### 如何选择 pganalyze 和 PawSQL？
+
+如果只做 PostgreSQL 的持续性能观测、工作负载级索引建议与 VACUUM/执行计划分析，优先评估 pganalyze；如果需要 SQL 审核 + 优化 + 验证一体化、多数据库覆盖、工作空间上下文或审批流/IDE/CI-CD/API/MCP 集成，优先评估 PawSQL。建议用自有 PostgreSQL 工作负载与 SQL 样本做 PoC。
+
+## 8. 方法与信息来源
+
+本文按可核查的官方来源收集能力信息，采集截止 **2026-12-23**。竞品能力与定价可能变化，请以各厂商官方页面为准；本文不构成性能排名。
+
+**参考来源：**
+
+- pganalyze：[官网](https://pganalyze.com/) · [Indexing Engine](https://pganalyze.com/docs/indexing-engine) · [定价](https://pganalyze.com/pricing)
+- PawSQL：[SQL 质量检查](/features/sql-review) · [查询重写优化](/features/automatic-sql-rewrite) · [智能索引推荐](/features/index-recommendation) · [自动化性能验证](/features/performance-validation) · [执行计划分析](/features/execution-plan-visualization) · [PawSQL 社区版](/user-guide/installation/community) · [支持的数据库](/getting-started/supported-databases) · [选择使用方式](/getting-started/choose-access)
+- 系列总览：[2026 年 SQL 审核与优化工具选型指南](/product-comparison/sql-tool-comparison-2026)

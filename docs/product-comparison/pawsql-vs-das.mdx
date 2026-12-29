@@ -1,0 +1,209 @@
+---
+id: blog-pawsql-vs-das
+title: PawSQL vs DAS：阿里云数据库自治与 SQL 优化，怎么选？
+description: 按 SQL 治理基础能力、性能诊断与慢 SQL 治理方向核心能力矩阵与交付属性，对比阿里云 DAS 与 PawSQL 的能力差异与选型场景。
+type: article
+subtype: blog
+layout: detail
+category: product-comparison
+status: published
+language: zh
+translationKey: blog-pawsql-vs-das
+product: pawsql
+authors:
+- pawsql
+owners:
+- pawsql
+lastReviewed: 2026-12-29
+tags:
+- 工具选型
+- SQL诊断
+- SQL优化
+- SQL治理
+- DAS
+---
+
+## 结论先行（TL;DR）
+
+**一句话结论**：阿里云 DAS 是阿里云提供的数据库自治服务，强在自动 SQL 优化、索引建议、SQL 洞察与安全审计；PawSQL 是覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的统一平台。
+
+- **DAS 更匹配**：数据库主要运行在阿里云，需要自动 SQL 优化、问题 SQL 识别、索引建议、SQL 洞察与安全审计，并接受云控制台 SaaS 服务。
+- **PawSQL 更匹配**：需要 SQL 审核 + 查询重写 + 智能索引推荐 + 自动化性能验证 + 执行计划分析的一体化闭环，或需要工作空间上下文、20+ 种数据库与 IDE/CI-CD/API/MCP 集成。
+- **共同覆盖**：两者都覆盖问题 SQL 识别、索引建议与优化前后计划/代价相关分析；DAS 偏云实例自动自治，PawSQL 通过工作空间支持多库、离线 SQL 与完整优化验证。
+- **边界差异**：DAS 的支持范围以阿里云托管数据库为主，并扩展到 ECS 自建及其他云 MySQL/PostgreSQL/Redis/MongoDB；SQL 洞察与安全审计需开通 DAS 企业版，自动索引创建仅支持特定 MySQL 引擎；官方页面未见审批流、IDE、CI/CD、MCP 集成说明（不支持）。
+
+### 30 秒选型
+
+| 更偏向阿里云 DAS 的场景 | 更偏向 PawSQL 的场景 |
+|---|---|
+| 数据库主要在阿里云，需要问题 SQL 识别、自动 SQL 优化与索引建议 | 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证的一体化闭环 |
+| 需要 SQL 洞察与审计、安全审计、流量回放或事务分析 | 需要工作空间上下文、SQL 文件/日志/MyBatis 输入与执行计划分析 |
+| 希望使用阿里云控制台内自治能力，并接受按引擎支持差异 | 需要 Oracle、DB2、国产/分布式、Hive 等 20+ 种数据库覆盖 |
+| 主要管理阿里云及 ECS 自建 MySQL/PostgreSQL/Redis/MongoDB | 需要 Cloud/私有部署、免费社区版，或审批流/IDE/CI-CD/API/MCP 集成 |
+
+> 对比范围与口径：本文聚焦性能诊断与慢 SQL 治理方向，对比阿里云 DAS 与 PawSQL；非性能排名。信息采集截止 2026-12-23；`✔` 表示官方明确支持，`△` 表示部分支持或依赖条件，`不支持` 表示官方页面未见依据或明确不支持。
+
+## 1. 两个产品分别是什么
+
+### 1.1 阿里云 DAS
+
+DAS（Database Autonomy Service，数据库自治服务）是阿里云提供的数据库自治服务，支持阿里云托管数据库、ECS 自建数据库及其他云的 MySQL、PostgreSQL、Redis、MongoDB。
+
+- **自动 SQL 优化**：自动识别问题 SQL，生成索引优化建议，并可自动创建索引；官方说明自动索引创建使用 MySQL 原生 Online DDL，避免普通加索引的锁表风险；支持 RDS MySQL 高可用/集群系列、PolarDB MySQL 版集群版、MyBase MySQL 高可用版等（具体版本与地域以官方文档为准）。
+- **诊断与查询分析**：提供慢 SQL 分析、问题 SQL 诊断、SQL 洞察与 SQL Review（功能矩阵列有 SQL Review，部分引擎），并可按引擎提供自动 SQL 限流、自动性能扩展等自治能力。
+- **审计与安全**：SQL 洞察和审计功能需开通 DAS 企业版，包含 SQL 日志记录、SQL 洞察、安全审计、流量回放与压测、事务分析等能力。
+- **部署与计费**：阿里云 SaaS 控制台服务；计费以阿里云官方为准；官方页面未见到私有化部署、审批流、IDE、CI/CD 或 MCP 集成说明（不支持）。
+
+### 1.2 PawSQL
+
+PawSQL 是面向开发、测试、DBA 与企业数据库治理团队的 SQL 工程与治理平台，覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理。
+
+- **审核能力**：站内规则元数据包含 220 条审核规则与 40 条优化规则；支持语法、规范、安全与性能审核，结合 SQL 解析、语义分析、数据库元数据与数据库专项规则。
+- **优化能力**：查询重写优化、智能索引推荐、执行计划分析与可视化、自动化性能验证（对比优化前后执行计划与 Cost）。
+- **诊断与治理**：慢 SQL 批量治理、执行计划分析、性能验证；工作空间、审核工单、审批流（风险等级门槛、提交复核、多审核节点、执行上线）、规则模板与历史记录。
+- **部署与范围**：PawSQL Cloud 或私有部署；私有部署包含企业版（License），另提供免费社区版。整体支持 20+ 种数据库。
+
+### 1.3 诊断与优化工作流对比
+
+| 阶段 | 阿里云 DAS | PawSQL |
+|---|---|---|
+| 1. 接入与采集 | 接入阿里云托管数据库、ECS 自建或其它云 MySQL/PostgreSQL/Redis/MongoDB | 连接数据库或 DDL 建工作空间，提交 SQL / 文件 / 日志 / MyBatis |
+| 2. 诊断与建议 | 问题 SQL 识别、自动 SQL 优化、索引建议、慢 SQL 分析 | SQL 审核 + 查询重写 + 智能索引推荐 |
+| 3. 优化与执行 | 特定 MySQL 引擎支持自动创建索引；SQL 洞察与安全审计需开通企业版 | 自动化性能验证（优化前后执行计划 + Cost），可配合审批流执行上线 |
+| 4. 治理与集成 | 阿里云控制台；无审批流 / IDE / CI-CD / MCP 集成 | 工作空间、审批流、IDE、CI-CD、API/Webhook、MCP |
+
+## 2. SQL 治理基础能力对照
+
+按总览页 [SQL 治理基础能力](/product-comparison/sql-tool-comparison-2026) 的六类共享基础对比（`✔` 官方明确支持，`△` 部分/依赖条件，`不支持` = 官方页面未见依据或明确不支持）：
+
+| 基础能力 | PawSQL | 阿里云 DAS |
+|---|---|---|
+| 数据源与 SQL 方言覆盖 | ✔ 整体支持 20+ 种数据库；另提供免费社区版；支持分布式/Hive 专项 | ✔ 阿里云 RDS MySQL/SQL Server/PG、PolarDB、MyBase、PolarDB-X 2.0、Tair、MongoDB；ECS 自建及其他云 MySQL/PG/Redis/MongoDB |
+| SQL 解析与语义理解 | ✔ 统一 SQL 解析 + 语义分析 + 数据库元数据 + 数据库专项规则；支持存储过程等对象 | △ 基于 SQL 洞察、执行计划、统计信息与 SQL Review 等分析（官方文档）；解析实现细节未公开 |
+| SQL 上下文与元数据获取 | ✔ 工作空间：连接数据库或上传/手工 DDL，获取表/索引/统计信息/执行计划 | ✔ SQL 洞察、慢 SQL、自动 SQL 优化所需统计与执行计划（DAS 自治采集） |
+| 输入形态与工作负载覆盖 | ✔ SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入（站内文档口径） | △ 自动 SQL 优化、慢 SQL 分析、SQL 洞察（实例级）；手动批量 SQL/文件/ORM 输入不支持 |
+| SQL 治理对象模型 | ✔ 工作空间、审核工单、审批流（风险等级/多审核节点）、规则模板与历史记录 | 不支持（定位为云数据库自治服务，未见审核工单/审批对象） |
+| 结果可解释性与可操作性 | ✔ 规则原因/修复建议/正反示例；SQL 位置与规则说明；重写与索引建议可执行 | ✔ 优化建议、索引建议、慢 SQL 诊断详情；特定 MySQL 引擎支持自动创建索引 |
+
+## 3. 性能诊断与慢 SQL 治理方向核心能力矩阵
+
+沿用总览页 [性能诊断与慢 SQL 治理方向核心能力矩阵](/product-comparison/sql-tool-comparison-2026) 的维度：
+
+| 能力维度 | PawSQL | 阿里云 DAS |
+|---|---|---|
+| 平台 / 生态 | Cloud + 私有部署（企业版 License，另提供免费社区版） | 阿里云 SaaS（云端托管）；支持 ECS 自建及其他云 MySQL/PostgreSQL/Redis/MongoDB |
+| 支持数据库范围 | 整体支持 20+ 种数据库（部分库/版本限制）；另提供免费社区版 | 阿里云托管 RDS MySQL/SQL Server/PG、PolarDB、MyBase、PolarDB-X 2.0、Tair、MongoDB；ECS 自建及其他云 MySQL/PG/Redis/MongoDB |
+| 诊断 / 慢 SQL | ✔ 慢 SQL 批量治理、执行计划分析与可视化、性能验证 | ✔ 慢 SQL、SQL 洞察与审计、安全审计；功能矩阵列有 SQL Review（部分引擎） |
+| SQL 优化与索引 | ✔ 查询重写、智能索引推荐、自动化性能验证 | ✔ 自动 SQL 优化：问题 SQL 识别、索引建议；特定 MySQL 引擎支持自动创建索引（RDS MySQL 高可用/集群、PolarDB MySQL 集群、MyBase MySQL） |
+| 审计 / 安全 | △ 自动审核不执行 SQL，不替代业务验证、权限、变更审批、备份与回退；审核与审批流见方向矩阵一 | ✔ SQL 洞察/安全审计（需开通相应版本） |
+| 流程与集成 | ✔ Web、IDE 插件、API/Webhook、MCP、CI/CD 连接器 | 阿里云控制台（API 以阿里云文档为准）；IDE/CI-CD/MCP 集成不支持 |
+
+## 4. 交付与采购属性
+
+以下属性用于部署、采购和长期使用判断，不属于 SQL 治理基础能力：
+
+| 属性 | PawSQL | 阿里云 DAS |
+|---|---|---|
+| 部署形态与数据边界 | Cloud + 私有部署（企业版 License，另提供免费社区版） | 阿里云 SaaS（云端托管） |
+| 许可 / 版本 / 费用 | 商业；另提供免费社区版；Cloud 与企业版以官方为准 | 商业；计费以阿里云官方为准；自动 SQL 优化需开通 DAS 运维服务，SQL 洞察与审计需 DAS 企业版 |
+| 集成方式 | Web、IDE（DBeaver/IDEA/DataGrip/PyCharm/VS Code）、API/Webhook、MCP、CI/CD 连接器 | 阿里云控制台（API 以阿里云文档为准）；IDE/CI-CD/MCP 集成不支持 |
+| 维护与时效 | 站内文档持续更新；社区版能力边界见官方文档 | 阿里云文档持续更新；诊断与优化能力按数据库引擎支持不同 |
+
+## 5. 关键差异解读
+
+### 5.1 诊断与优化路径：云实例自治 vs 工作空间优化
+
+DAS 在阿里云控制台内提供慢 SQL、问题 SQL 识别、自动 SQL 优化、SQL 洞察与安全审计等自治能力，主要面向已接入 DAS 的云实例（包括阿里云托管、ECS 自建与其他云的 MySQL/PostgreSQL/Redis/MongoDB）。
+
+PawSQL 通过连接数据库或上传/手工 DDL 建立工作空间，支持 SQL 文本、SQL 文件、数据库日志与 MyBatis Mapper 输入，并提供执行计划可视化、慢 SQL 批量治理与自动化性能验证。若需要开发/测试阶段对离线 SQL 做优化验证，PawSQL 的工作空间模式更直接。
+
+### 5.2 自动 SQL 优化与索引建议
+
+DAS 的自动 SQL 优化可识别问题 SQL、生成索引建议，并在特定 MySQL 引擎上通过 Online DDL 自动创建索引；索引创建、数据库版本与地域支持以官方文档为准。其 SQL 洞察与安全审计需要开通 DAS 企业版。
+
+PawSQL 的智能索引推荐基于工作空间 SQL 与元数据执行候选生成、筛选、模拟、验证与存量索引检查，并与查询重写和自动化性能验证组合。若重点是云实例内的自动优化与自治能力，DAS 更轻；若需要跨引擎、离线 SQL 与优化验证闭环，PawSQL 更匹配。
+
+### 5.3 SQL 洞察、审计与治理范围
+
+DAS 的 SQL 洞察和审计功能包含 SQL 日志记录、SQL 洞察、安全审计、流量回放与压测、事务分析等，需开通 DAS 企业版；功能矩阵还列有 SQL Review（部分引擎）。这些能力主要面向云实例运行期治理，官方页面未见到审批工单、IDE/CI-CD/MCP 集成说明（不支持）。
+
+PawSQL 提供审核规则、工作空间、审批流配置、CI/CD 连接器、IDE 插件与 API/Webhook/MCP，可将 SQL 审核与优化嵌入研发和发布流程。若选型需要统一 SQL 治理平台，PawSQL 更完整；若重点是阿里云实例的自治与 SQL 优化，DAS 更聚焦。
+
+### 5.4 数据库覆盖与部署边界
+
+DAS 支持阿里云托管数据库以及 ECS 自建和其他云的 MySQL、PostgreSQL、Redis、MongoDB，但不覆盖 Oracle、SQL Server 自建、DB2、国产数据库或 Hive 等。
+
+PawSQL 整体支持 20+ 种数据库，覆盖传统关系型、国产/分布式与 Hive，并提供 Cloud 与私有部署（另提供免费社区版）。若环境包含 Oracle、DB2、达梦、KingbaseES、OceanBase 等或要求数据留在私有环境，PawSQL 更匹配。
+
+## 6. 按场景选型建议与双方适用边界
+
+| 场景 | 更适合 | 原因 |
+|---|---|---|
+| 数据库主要在阿里云，需要问题 SQL 识别、自动 SQL 优化与索引建议 | 阿里云 DAS | 阿里云控制台内自治服务，提供自动 SQL 优化、索引建议与部分引擎自动创建索引 |
+| 需要 SQL 洞察、安全审计、流量回放与事务分析 | 阿里云 DAS | DAS 企业版提供 SQL 洞察和审计功能（按引擎与地域支持不同） |
+| 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证一体化 | PawSQL | 同一平台集成 SQL 审核、查询重写、智能索引推荐、执行计划分析与自动化性能验证 |
+| 需要 Oracle、DB2、国产/分布式数据库或 Hive | PawSQL | 整体支持 20+ 种数据库，覆盖传统关系型、国产/分布式与 Hive |
+| 需要私有化部署、数据不出内网或免费社区版 | PawSQL | Cloud + 私有部署（企业版 License，另提供免费社区版） |
+| 需要审批流、IDE、CI/CD、API/Webhook 或 MCP 集成 | PawSQL | 提供工作空间、审批流、IDE 插件、CI/CD 连接器、API/Webhook 与 MCP |
+
+```mermaid
+flowchart TD
+  A["选择诊断与 SQL 优化工具"] --> B{"数据库主要是否在阿里云及 ECS 自建？"}
+  B -->|是| C{"是否需要私有化/跨云或 SQL 审核审批闭环？"}
+  C -->|否| D["阿里云 DAS"]
+  C -->|是| E["PawSQL"]
+  B -->|否| F{"是否需要 Oracle/DB2/国产数据库或统一治理？"}
+  F -->|是| G["PawSQL"]
+  F -->|否| H["阿里云 DAS / PawSQL 按场景核对"]
+```
+
+### 更适合阿里云 DAS 的场景
+
+- 数据库主要在阿里云，希望使用控制台完成问题 SQL 识别、自动 SQL 优化与索引建议。
+- 需要 SQL 洞察、安全审计、流量回放与事务分析，并接受开通 DAS 企业版。
+- 主要管理阿里云 RDS/PolarDB/MyBase、ECS 自建或其他云 MySQL/PostgreSQL/Redis/MongoDB。
+- 接受按引擎差异化的诊断/优化能力，不需要独立部署或审批流。
+
+### 更适合 PawSQL 的场景
+
+- 需要 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的一体化闭环。
+- 需要工作空间上下文，以及 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入。
+- 需要 Oracle、DB2、国产/分布式数据库或 Hive 等 20+ 种数据库。
+- 需要 Cloud/私有部署、免费社区版，或审批流/IDE/CI-CD/API/Webhook/MCP 集成。
+
+### 双方边界与职责说明
+
+- **阿里云 DAS**：阿里云 SaaS，支持阿里云托管、ECS 自建与其他云 MySQL/PostgreSQL/Redis/MongoDB；自动索引创建仅支持特定 MySQL 引擎，SQL 洞察与审计需开通 DAS 企业版，具体以官方文档为准；IDE/CI-CD/MCP 与审批工单不支持（官方页面未见）。
+- **PawSQL**：优化效果依赖工作空间上下文；自动审核不会执行 SQL，也不替代业务验证、数据库权限、变更审批、备份和回退机制；另提供免费社区版。
+
+## 7. 常见问题（FAQ）
+
+### 阿里云 DAS 支持哪些数据库？
+
+官方文档列出的支持范围包括：阿里云托管的 RDS MySQL、PolarDB MySQL、MyBase MySQL、RDS SQL Server、MyBase SQL Server、RDS PostgreSQL、PolarDB PostgreSQL、PolarDB PostgreSQL（兼容 Oracle）、PolarDB-X 2.0、Tair（Redis 兼容）、MongoDB，以及 ECS 自建和其他云 MySQL、PostgreSQL、Redis、MongoDB。
+
+### DAS 的自动 SQL 优化支持哪些引擎？
+
+官方自动 SQL 优化文档列出的支持范围包括 RDS MySQL 高可用系列/集群系列、PolarDB MySQL 版集群版、MyBase MySQL 高可用版等，具体版本与地域以官方文档为准；自动创建索引使用 MySQL 原生 Online DDL 以降低锁表风险。
+
+### DAS 支持 SQL 改写、索引推荐和性能验证吗？
+
+DAS 提供问题 SQL 识别、自动 SQL 优化与索引建议，并在特定 MySQL 引擎支持自动创建索引；官方页面未见到通用 SQL 改写建议或完整优化前后执行计划/代价验证说明（不支持）。PawSQL 明确提供查询重写、智能索引推荐与自动化性能验证。
+
+### DAS 支持私有化部署吗？
+
+官方页面展示的是阿里云 SaaS 服务，未见到私有化部署说明（不支持）；如果需要私有化、跨云与多库统一治理，可评估 PawSQL。
+
+### 如何选择阿里云 DAS 和 PawSQL？
+
+如果数据库主要在阿里云，重点是云内自治、自动 SQL 优化与 SQL 洞察/安全审计，优先评估 DAS；如果需要 SQL 审核 + 优化 + 验证一体化、20+ 种数据库覆盖、私有化或审批流/IDE/CI-CD/MCP 集成，优先评估 PawSQL。建议结合目标数据库、部署边界与自有 SQL 样本做 PoC。
+
+## 8. 方法与信息来源
+
+本文按可核查的官方来源收集能力信息，采集截止 **2026-12-23**。竞品能力与定价可能变化，请以各厂商官方页面为准；本文不构成性能排名。
+
+**参考来源：**
+
+- 阿里云 DAS：[自动 SQL 优化](https://help.aliyun.com/zh/das/user-guide/automatic-sql-optimization) · [支持的数据库引擎与功能](https://www.alibabacloud.com/help/en/das/product-overview/supported-database-engines-and-features) · [SQL 洞察和审计](https://help.aliyun.com/zh/das/user-guide/sql-review)
+- PawSQL：[SQL 质量检查](/features/sql-review) · [查询重写优化](/features/automatic-sql-rewrite) · [智能索引推荐](/features/index-recommendation) · [自动化性能验证](/features/performance-validation) · [执行计划分析](/features/execution-plan-visualization) · [SQL 质量门禁](/user-guide/rules-policy/quality-gate) · [支持的数据库](/getting-started/supported-databases) · [选择使用方式](/getting-started/choose-access)
+- 系列总览：[2026 年 SQL 审核与优化工具选型指南](/product-comparison/sql-tool-comparison-2026)
