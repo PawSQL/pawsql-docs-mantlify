@@ -1,0 +1,206 @@
+---
+id: blog-pawsql-vs-archery
+title: PawSQL vs Archery：开源 SQL 审核查询平台，选型看哪几层？
+description: 按 SQL 治理基础能力、SQL 审核与治理方向核心能力矩阵与交付属性，对比 Archery 与 PawSQL 的能力差异与选型场景。
+type: article
+subtype: blog
+layout: detail
+category: product-comparison
+status: published
+language: zh
+translationKey: blog-pawsql-vs-archery
+product: pawsql
+authors:
+- pawsql
+owners:
+- pawsql
+lastReviewed: 2026-12-29
+tags:
+- 工具选型
+- SQL审核
+- SQL治理
+- Archery
+---
+
+## 结论先行（TL;DR）
+
+**一句话结论**：Archery 是 Apache-2.0 开源的 SQL 审核查询平台，强在 SQL 查询、工单执行、备份、慢日志与多数据库运维入口；PawSQL 是覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的统一平台。
+
+- **Archery 更匹配**：希望使用 Apache-2.0 开源平台自建 SQL 查询/执行入口，尤其是 MySQL 审核、执行、备份与慢日志运维；也适合需要 Oracle、MongoDB、ClickHouse、TDengine 等查询/执行的团队。
+- **PawSQL 更匹配**：需要 SQL 审核 + 查询重写 + 智能索引推荐 + 自动化性能验证的一体化闭环，或需要工作空间上下文、20+ 种数据库覆盖、Cloud/私有部署与 IDE/CI-CD/API/MCP 集成。
+- **审核与优化差异**：Archery 的审核能力仅部分数据库引擎支持，MySQL 审核/执行/备份依赖 goInception（或 inception），索引优化依赖 SQLAdvisor、SQL 优化/压缩依赖 SOAR；PawSQL 在同平台提供规则审核、查询重写、智能索引推荐与自动化性能验证。
+- **部署与许可**：Archery 为 Apache-2.0 自托管，需按官方部署文档组件化部署；PawSQL 提供 Cloud 与私有部署，私有部署包含企业版（License）并另提供免费社区版。
+
+### 30 秒选型
+
+| 更偏向 Archery 的场景 | 更偏向 PawSQL 的场景 |
+|---|---|
+| 希望使用 Apache-2.0 开源平台自建 SQL 查询/工单/执行入口 | 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证一体化闭环 |
+| 以 MySQL 为主，需要审核、执行、备份、慢日志与数据归档 | 需要工作空间上下文、执行计划分析与真实优化前后验证 |
+| 需要 Oracle、MongoDB、ClickHouse、TDengine 等查询/执行入口 | 需要 20+ 种数据库覆盖，含国产/分布式与 Hive 专项 |
+| 接受组合 goInception、SQLAdvisor、SOAR、pt-query-digest 等组件 | 需要 Cloud/私有部署、免费社区版或 IDE/CI-CD/API/MCP 集成 |
+
+> 对比范围与口径：本文聚焦 SQL 审核与治理方向，对比 Archery 与 PawSQL；非性能排名。信息采集截止 2026-12-23；`✔` 表示官方明确支持，`△` 表示部分支持或依赖条件，`不支持` 表示官方页面未见依据或明确不支持。
+
+## 1. 两个产品分别是什么
+
+### 1.1 Archery
+
+Archery 是开源的 SQL 审核查询平台（Apache-2.0），以 Web 平台提供 SQL 查询、审核、执行、备份、慢日志、会话管理、账号管理与数据归档等能力。
+
+- **数据库与能力矩阵**：按 README，MySQL、MariaDB 支持查询/审核/执行/备份/数据字典/慢日志/会话管理/账号管理/参数管理/数据归档；Oracle 支持查询/审核/执行/备份等；MongoDB、ClickHouse、TDengine 支持查询/审核/执行；MS SQL、PgSQL 等主要提供查询/执行（无审核，按 README 功能清单）。
+- **依赖组件**：MySQL 审核/执行/备份依赖 goInception 或 inception；MySQL 索引优化依赖 SQLAdvisor；SQL 优化/压缩依赖 SOAR；慢日志解析依赖 pt-query-digest / aquila_v2；在线 DDL 依赖 gh-ost / pt-online-schema-change。
+- **部署与版本**：支持 Docker 与手动部署；Apache-2.0 许可；当前版本 v1.14.0（2026-03-07）。
+
+### 1.2 PawSQL
+
+PawSQL 是面向开发、测试、DBA 与企业数据库治理团队的 SQL 工程与治理平台，覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理。
+
+- **审核能力**：站内规则元数据包含 220 条审核规则与 40 条优化规则；支持语法、规范、安全与性能审核，结合 SQL 解析、语义分析、数据库元数据与数据库专项规则。
+- **优化能力**：查询重写优化、智能索引推荐、执行计划分析与可视化、自动化性能验证（对比优化前后执行计划与 Cost）。
+- **治理与集成**：工作空间、审核工单、审批流（风险等级门槛、提交复核、多审核节点、执行上线）、规则模板与历史记录；提供 IDE、CI/CD、API/Webhook、MCP 等入口。
+- **部署与范围**：PawSQL Cloud 或私有部署；私有部署包含企业版（License），另提供免费社区版。整体支持 20+ 种数据库。
+
+### 1.3 工作流与组件对比
+
+| 阶段 | Archery | PawSQL |
+|---|---|---|
+| 1. 入口 | Web 工单 / 查询，提交 SQL | 连接数据库或 DDL 建工作空间，提交 SQL / 文件 / 日志 / MyBatis |
+| 2. 审核 | MySQL 审核/执行/备份依赖 goInception/inception；其他引擎审核能力按矩阵 | SQL 审核（规则 + 语义分析 + 数据库专项规则） |
+| 3. 优化 | 索引优化依赖 SQLAdvisor；SQL 优化/压缩依赖 SOAR | 查询重写 + 智能索引推荐 |
+| 4. 验证与落地 | 工单执行 / 备份 / 数据归档；自动优化前后验证不支持 | 自动化性能验证（优化前后执行计划 + Cost）+ 审批流 / CI-CD / API / MCP |
+
+## 2. SQL 治理基础能力对照
+
+按总览页 [SQL 治理基础能力](/product-comparison/sql-tool-comparison-2026) 的六类共享基础对比（`✔` 官方明确支持，`△` 部分/依赖条件，`不支持` = 官方页面未见依据或明确不支持）：
+
+| 基础能力 | PawSQL | Archery |
+|---|---|---|
+| 数据源与 SQL 方言覆盖 | ✔ 整体支持 20+ 种数据库；另提供免费社区版；支持分布式/Hive 专项 | ✔ 查询/执行覆盖多库；审核仅 MySQL/MariaDB、Oracle、MongoDB、ClickHouse、TDengine 等部分引擎；PgSQL 无审核 |
+| SQL 解析与语义理解 | ✔ 统一 SQL 解析 + 语义分析 + 数据库元数据 + 数据库专项规则；支持存储过程等对象 | △ 依赖 goInception / SOAR 等组件；解析深度与规则数量官方未公开 |
+| SQL 上下文与元数据获取 | ✔ 工作空间：连接数据库或上传/手工 DDL，获取表/索引/统计信息/执行计划 | ✔ 库表/实例元数据、慢日志（MySQL 为主）；执行计划与统计信息获取范围不支持 |
+| 输入形态与工作负载覆盖 | ✔ SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入（站内文档口径） | ✔ SQL 查询/工单提交、慢日志（MySQL 为主）；其他输入形态不支持 |
+| SQL 治理对象模型 | ✔ 工作空间、审核工单、审批流（风险等级/多审核节点）、规则模板与历史记录 | ✔ 工单/查询/执行/备份/数据归档（README）；审批流细节以官方文档为准 |
+| 结果可解释性与可操作性 | ✔ 规则原因/修复建议/正反示例；SQL 位置与规则说明；重写与索引建议可执行 | △ 审核/查询结果；修复建议依赖 SOAR / SQLAdvisor 等外部组件；文档链接/位置展示不支持 |
+
+## 3. SQL 审核与治理方向核心能力矩阵
+
+沿用总览页 [SQL 审核与治理方向核心能力矩阵](/product-comparison/sql-tool-comparison-2026) 的维度：
+
+| 能力维度 | PawSQL | Archery |
+|---|---|---|
+| 规则体系与审核深度 | ✔ 语法/规范/安全/性能审核；站内元数据 220 条审核规则 + 40 条优化规则；解析 + 语义分析 + 数据库专项规则，支持存储过程 | △ 仅部分引擎支持审核（MySQL/MariaDB、Oracle、MongoDB、ClickHouse、TDengine）；MySQL 审核/执行/备份依赖 goInception/inception；规则数量官方未公开 |
+| 数据库覆盖 | 整体支持 20+ 种数据库（部分库/版本限制）；另提供免费社区版 | 查询/执行覆盖多库；审核仅部分引擎；PgSQL 无审核（README 功能清单） |
+| 工单 / 审批 | ✔ 审批流配置：风险等级门槛、提交复核、多审核节点、执行上线 | ✔ 工单/查询/执行/备份/数据归档；审批流具体细节以官方文档为准 |
+| CI/CD 与 IDE 集成 | ✔ GitHub/GitLab/Coding 等 CI 连接器；DBeaver/IDEA/DataGrip/PyCharm/VS Code | 不支持（README 未见 IDE 插件、CI/CD 连接器或 API 集成说明） |
+| 附带优化能力（改写 / 索引 / 验证） | ✔ 查询重写 + 智能索引推荐 + 自动化性能验证 + 执行计划分析 | △ 依赖 SOAR 做 SQL 优化/改写，依赖 SQLAdvisor 做索引优化；自动优化前后验证不支持 |
+
+## 4. 交付与采购属性
+
+以下属性用于部署、采购和长期使用判断，不属于 SQL 治理基础能力：
+
+| 属性 | PawSQL | Archery |
+|---|---|---|
+| 部署形态与数据边界 | Cloud + 私有部署（企业版 License，另提供免费社区版） | 自托管（Docker / 手动部署）；依赖 goInception、SQLAdvisor、SOAR、pt-query-digest 等组件 |
+| 许可 / 版本 / 费用 | 商业；另提供免费社区版；Cloud 与企业版以官方为准 | Apache-2.0 开源；v1.14.0（2026-03-07） |
+| 集成方式 | Web、IDE（DBeaver/IDEA/DataGrip/PyCharm/VS Code）、API/Webhook、MCP、CI/CD 连接器 | Web、LDAP 与外部组件集成；IDE、CI/CD、API、MCP 集成不支持 |
+| 维护与时效 | 站内文档持续更新；社区版能力边界见官方文档 | GitHub 仓库持续维护；部署与组件兼容性需按官方文档核对 |
+
+## 5. 关键差异解读
+
+### 5.1 平台定位：多数据库运维入口 vs SQL 优化治理平台
+
+Archery 以 SQL 查询、审核、执行、备份、慢日志与数据归档的运维工作台为核心，数据库覆盖较广，但审核能力按引擎差异较大；PgSQL 等引擎主要提供查询/执行而非审核。
+
+PawSQL 以 SQL 工程与治理为核心，围绕 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理提供统一平台，支持 20+ 种数据库并针对国产/分布式/Hive 提供专项能力。若团队需要多库运维入口，Archery 更灵活；若需要 SQL 质量与性能优化闭环，PawSQL 更聚焦。
+
+### 5.2 审核规则与组件依赖
+
+Archery 的 MySQL 审核/执行/备份依赖 goInception 或 inception，索引优化依赖 SQLAdvisor，SQL 优化/压缩依赖 SOAR，慢日志依赖 pt-query-digest / aquila_v2；这些组件需要分别部署、配置与维护。
+
+PawSQL 的规则审核、查询重写、智能索引推荐、执行计划分析与自动化性能验证集成在同一工作空间，规则元数据包含 220 条审核规则与 40 条优化规则；对需要减少组件拼接与运维成本的团队，PawSQL 路径更短。
+
+### 5.3 优化与验证闭环
+
+Archery 可借助 SOAR 提供 SQL 优化/压缩，借助 SQLAdvisor 提供 MySQL 索引建议，但优化能力依赖外部组件；README 的功能矩阵未提供优化前后执行计划/代价对比验证。
+
+PawSQL 文档明确提供查询重写优化、智能索引推荐、执行计划分析与自动化性能验证（对比优化前后执行计划与 Cost）。若选型重点是“审核发现问题后给出可执行优化方案并验证效果”，PawSQL 更匹配；若重点是查询/执行/备份/慢日志运维入口，Archery 更直接。
+
+### 5.4 数据库覆盖与部署边界
+
+Archery 按 README 支持 MySQL/MariaDB、Oracle、MongoDB、ClickHouse、TDengine 等审核，以及 MS SQL、PgSQL、Redis、Doris 等多库查询/执行；其中 MySQL 功能最完整，其他引擎能力以 README 为准。
+
+PawSQL 整体支持 20+ 种数据库，覆盖传统关系型、国产/分布式与 Hive；若环境包含达梦、KingbaseES、GaussDB、OceanBase、TDSQL、GoldenDB 等，需按 PawSQL 能力矩阵核对对应版本与功能。
+
+## 6. 按场景选型建议与双方适用边界
+
+| 场景 | 更适合 | 原因 |
+|---|---|---|
+| 希望使用 Apache-2.0 开源平台自建 SQL 查询、工单、执行与备份入口 | Archery | 开源、自托管，提供查询/审核/执行/备份/慢日志/数据归档等功能 |
+| 以 MySQL 为主，需要慢日志、会话管理、账号管理与数据归档 | Archery | README 显示 MySQL 功能覆盖最完整；相关能力可通过组件扩展 |
+| 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证一体化 | PawSQL | 同一平台集成 SQL 审核、查询重写、智能索引推荐、执行计划分析与自动化性能验证 |
+| 需要工作空间上下文、SQL 文件/日志/MyBatis 输入 | PawSQL | 工作空间支持数据库连接或 DDL 建模；输入支持 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper |
+| 需要 20+ 种数据库、国产/分布式/Hive 或更完整的审核规则 | PawSQL | 整体支持 20+ 种数据库；站内规则元数据包含审核与优化规则 |
+| 需要 IDE、CI/CD、API/Webhook 或 MCP 集成 | PawSQL | 提供 IDE 插件、CI/CD 连接器、API/Webhook 与 MCP；Archery 以 Web 与外部组件集成为主 |
+
+```mermaid
+flowchart TD
+  A["选择 SQL 审核治理工具"] --> B{"重点是开源 SQL 查询/执行/备份运维入口？"}
+  B -->|是| C["Archery（按数据库引擎核对审核能力）"]
+  B -->|否| D{"是否需要 SQL 审核 + 重写 + 索引 + 性能验证一体化？"}
+  D -->|是| E["PawSQL"]
+  D -->|否| F{"是否需要国产/分布式数据库或 IDE/CI-CD 集成？"}
+  F -->|是| G["PawSQL（按数据库能力矩阵核对）"]
+  F -->|否| H["Archery / PawSQL 按数据库与部署需求核对"]
+```
+
+### 更适合 Archery 的场景
+
+- 希望使用 Apache-2.0 开源平台自建 SQL 查询、工单、执行、备份与慢日志入口。
+- 以 MySQL/MariaDB 为主，需要完整的查询/审核/执行/备份/数据归档与慢日志运维能力。
+- 需要 Oracle、MongoDB、ClickHouse、TDengine 等查询/执行入口，并接受按引擎差异化的审核能力。
+- 团队有运维能力部署和维护 goInception、SQLAdvisor、SOAR、pt-query-digest 等组件。
+
+### 更适合 PawSQL 的场景
+
+- 需要 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的一体化闭环。
+- 需要工作空间上下文，以及 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入。
+- 需要 20+ 种数据库覆盖与国产/分布式/Hive 优化能力。
+- 需要 Cloud/私有部署、免费社区版，或 IDE/CI-CD/API/Webhook/MCP 集成。
+
+### 双方边界与职责说明
+
+- **Archery**：Apache-2.0 开源、自托管；审核仅部分引擎支持，MySQL 审核/执行/备份依赖 goInception/inception，索引优化依赖 SQLAdvisor，SQL 优化/压缩依赖 SOAR；IDE/CI-CD/API/MCP 集成不支持（README 未见）。
+- **PawSQL**：优化效果依赖工作空间上下文；自动审核不会执行 SQL，也不替代业务验证、数据库权限、变更审批、备份和回退机制；另提供免费社区版。
+
+## 7. 常见问题（FAQ）
+
+### Archery 支持哪些数据库？
+
+按 README 功能清单，MySQL、MariaDB 支持查询/审核/执行/备份/数据字典/慢日志/会话管理/账号管理/参数管理/数据归档；Oracle、MongoDB、ClickHouse、TDengine 支持部分审核与执行能力；MS SQL、PgSQL、Redis、Doris 等主要提供查询/执行，具体以官方文档为准。
+
+### Archery 的许可证是什么？
+
+Archery 使用 Apache-2.0 许可，可自托管部署；当前版本为 v1.14.0（2026-03-07）。
+
+### Archery 支持 SQL 优化、索引推荐和性能验证吗？
+
+Archery 可依赖 SOAR 做 SQL 优化/压缩，依赖 SQLAdvisor 做 MySQL 索引优化；官方 README 的功能矩阵未提供优化前后性能验证。PawSQL 明确提供查询重写、智能索引推荐与自动化性能验证。
+
+### Archery 和 PawSQL 都有 SQL 审核吗？
+
+两者都提供 SQL 审核，但 Archery 的审核按数据库引擎不同；MySQL 审核/执行/备份依赖 goInception 或 inception，PgSQL 等引擎无审核。PawSQL 通过统一规则与工作空间提供 SQL 审核，并整合重写、索引推荐与性能验证。
+
+### 如何选择 Archery 和 PawSQL？
+
+如果重点是开源自建 SQL 查询/执行/备份/慢日志运维入口，优先评估 Archery；如果需要 SQL 审核 + 优化 + 验证一体化、多数据库覆盖或 IDE/CI-CD/API/MCP 集成，优先评估 PawSQL。建议结合目标数据库、组件运维成本与自有 SQL 样本做 PoC。
+
+## 8. 方法与信息来源
+
+本文按可核查的官方来源收集能力信息，采集截止 **2026-12-23**。竞品能力与定价可能变化，请以各厂商官方页面为准；本文不构成性能排名。
+
+**参考来源：**
+
+- Archery：[GitHub 仓库](https://github.com/hhyo/Archery) · [官方文档](https://archerydms.com/)
+- PawSQL：[SQL 质量检查](/features/sql-review) · [查询重写优化](/features/automatic-sql-rewrite) · [智能索引推荐](/features/index-recommendation) · [自动化性能验证](/features/performance-validation) · [SQL 质量门禁](/user-guide/rules-policy/quality-gate) · [PawSQL 社区版](/user-guide/installation/community) · [支持的数据库](/getting-started/supported-databases) · [选择使用方式](/getting-started/choose-access)
+- 系列总览：[2026 年 SQL 审核与优化工具选型指南](/product-comparison/sql-tool-comparison-2026)

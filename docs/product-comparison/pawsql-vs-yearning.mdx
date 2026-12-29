@@ -1,0 +1,209 @@
+---
+id: blog-pawsql-vs-yearning
+title: PawSQL vs Yearning：SQL 审核与 AI 预检，差在哪？
+description: 按 SQL 治理基础能力、SQL 审核与治理方向核心能力矩阵与交付属性，对比 Yearning 与 PawSQL 的能力差异与选型场景。
+type: article
+subtype: blog
+layout: detail
+category: product-comparison
+status: published
+language: zh
+translationKey: blog-pawsql-vs-yearning
+product: pawsql
+authors:
+- pawsql
+owners:
+- pawsql
+lastReviewed: 2026-12-29
+tags:
+- 工具选型
+- SQL审核
+- SQL治理
+- Yearning
+---
+
+## 结论先行（TL;DR）
+
+**一句话结论**：Yearning v4 是开源数据库变更治理与 SQL 审核平台，强在 AI SQL 预检、冻结式多阶段审批、执行/回滚与在线 DDL；PawSQL 是覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的统一平台。
+
+- **Yearning 更匹配**：希望使用 AGPL-3.0-or-later 开源自建，重点在变更工单、冻结多阶段审批、执行/回滚、查询权限与 AI SQL 预检。
+- **PawSQL 更匹配**：需要 SQL 审核 + 查询重写 + 智能索引推荐 + 自动化性能验证 + 执行计划分析的一体化闭环，或需要 20+ 种数据库覆盖、Cloud/私有部署与 IDE/CI/CD/API/MCP 集成。
+- **共同覆盖**：两者都支持 SQL 审核、审批流、执行/回滚、索引建议与 SQL 改写建议；Yearning 以 AI 诊断建议为主，PawSQL 提供重写、索引推荐与优化前后性能验证的完整闭环。
+- **边界差异**：Yearning v4 于 2026-12-22 发布，支持 MySQL、PostgreSQL、TiDB、OceanBase、PolarDB；官方提供 OpenAPI 3 / SSE / Agent Skill，但未见到 IDE 插件或独立 CI/CD 连接器说明（不支持）。PawSQL 提供 IDE、CI/CD、API/Webhook、MCP 等入口。
+
+### 30 秒选型
+
+| 更偏向 Yearning 的场景 | 更偏向 PawSQL 的场景 |
+|---|---|
+| 希望使用 AGPL-3.0-or-later 开源自建、自托管数据不出内网 | 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证的一体化闭环 |
+| 重点是变更工单、冻结多阶段审批、执行/回滚与查询授权 | 需要工作空间上下文、执行计划分析与真实优化前后验证 |
+| 需要 AI SQL Precheck（支持本地离线模型）或 MySQL 在线 gh-ost 变更 | 需要 20+ 种关系型、国产/分布式与 Hive 数据库覆盖 |
+| 已有 OpenAPI 3 / SSE / Agent Skill 集成，或 MySQL/PG/TiDB/OceanBase/PolarDB 环境 | 需要 Cloud/私有部署、免费社区版，或 IDE/CI-CD/API/Webhook/MCP 集成 |
+
+> 对比范围与口径：本文聚焦 SQL 审核与治理方向，对比 Yearning（v4）与 PawSQL；非性能排名。信息采集截止 2026-12-23；`✔` 表示官方明确支持，`△` 表示部分支持或依赖条件，`不支持` 表示官方页面未见依据或明确不支持。
+
+## 1. 两个产品分别是什么
+
+### 1.1 Yearning（v4）
+
+Yearning v4 是开源数据库变更治理与 SQL 审核平台，README 描述为基于 Go + React 重写、以 PostgreSQL 作为元数据存储的架构，核心能力包括：
+
+- **AI SQL Precheck**：提交前进行确定性与 AI 两阶段预检，结合 SQL 指纹与 5 个只读 Agent 工具（语法检查、表结构、索引、表统计、`EXPLAIN`）分析风险；可配置 OpenAI 兼容 API 或本地离线模型。
+- **冻结多阶段审批**：支持 `1..N` 串行数据源阶段、每阶段 `1..10` 个串行审批步骤与执行人；提交时对规则、阶段、审批人、SQL 哈希与 AI 预检快照进行不可变冻结。
+- **执行与回滚**：支持变更执行、MySQL 5.7+ 的进程内 `gh-ost` Online DDL、MySQL/PostgreSQL 兼容引擎的 DDL/DML 自动回滚；回滚单同样经过 AI 预检、审批与执行后校验。
+- **查询与诊断**：提供受审批约束的只读查询、敏感列脱敏与审计日志；SQL 性能诊断采集 `performance_schema` / `pg_stat_statements`，提供根因分析、索引建议、SQL 改写建议与验证步骤建议。
+- **数据库与部署**：支持 MySQL 5.7+、PostgreSQL 14+、TiDB、OceanBase、PolarDB（MySQL/PostgreSQL 模式）；支持 Docker Compose 与 Kubernetes 自托管；采用 AGPL-3.0-or-later 与商业双许可；版本为 v4.0.0（2026-12-22）。
+
+### 1.2 PawSQL
+
+PawSQL 是面向开发、测试、DBA 与企业数据库治理团队的 SQL 工程与治理平台，覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理。
+
+- **审核能力**：站内规则元数据包含 220 条审核规则与 40 条优化规则；支持语法、规范、安全与性能审核，结合 SQL 解析、语义分析、数据库元数据与数据库专项规则。
+- **优化能力**：查询重写优化、智能索引推荐、执行计划分析与可视化、自动化性能验证（对比优化前后执行计划与 Cost）。
+- **治理与集成**：工作空间、审核工单、审批流（风险等级门槛、提交复核、多审核节点、执行上线）、规则模板与历史记录；提供 IDE、CI/CD、API/Webhook、MCP 等入口。
+- **部署与范围**：PawSQL Cloud 或私有部署；私有部署包含企业版（License），另提供免费社区版。整体支持 20+ 种数据库。
+
+### 1.3 工作流对比
+
+| 阶段 | Yearning v4 | PawSQL |
+|---|---|---|
+| 1. 提交与预检 | 提交 SQL / 变更单，执行确定性检查 + AI SQL Precheck | 在工作空间提交 SQL / 文件 / 日志 / MyBatis，执行规则审核 |
+| 2. 审批 | 冻结多阶段审批（1..N 数据源阶段、1..10 审批步骤） | 审批流配置（风险等级门槛、提交复核、多审核节点） |
+| 3. 执行与回滚 | 执行变更、MySQL 进程内 gh-ost、跨引擎回滚 | 执行上线（数据库变更执行依赖配套变更平台） |
+| 4. 优化与验证 | 性能诊断提供根因/索引/改写/验证步骤建议，非自动前后对比 | 查询重写 + 智能索引推荐 + 自动化性能验证（执行计划 + Cost） |
+| 5. 集成 | OpenAPI 3 / SSE / Agent Skill；IDE / CI-CD 不支持 | IDE / CI-CD / API/Webhook / MCP |
+
+## 2. SQL 治理基础能力对照
+
+按总览页 [SQL 治理基础能力](/product-comparison/sql-tool-comparison-2026) 的六类共享基础对比（`✔` 官方明确支持，`△` 部分/依赖条件，`不支持` = 官方页面未见依据或明确不支持）：
+
+| 基础能力 | PawSQL | Yearning v4 |
+|---|---|---|
+| 数据源与 SQL 方言覆盖 | ✔ 整体支持 20+ 种数据库；另提供免费社区版；支持分布式/Hive 专项 | ✔ MySQL 5.7+、PostgreSQL 14+、TiDB、OceanBase、PolarDB（MySQL/PG 模式） |
+| SQL 解析与语义理解 | ✔ 统一 SQL 解析 + 语义分析 + 数据库元数据 + 数据库专项规则；支持存储过程等对象 | ✔ SQL Parser / Fingerprinter（TiDB Parser、pg_query）+ 确定性预检 + AI SQL Precheck；支持表结构/索引/统计与 `EXPLAIN` 上下文 |
+| SQL 上下文与元数据获取 | ✔ 工作空间：连接数据库或上传/手工 DDL，获取表/索引/统计信息/执行计划 | ✔ 数据源注册、只读/读写凭证分离、TLS 配置与能力探测；Agent 工具可查询表结构、索引、统计与 `EXPLAIN` |
+| 输入形态与工作负载覆盖 | ✔ SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入（站内文档口径） | △ 变更单/查询/DML、DDL 与批量 SQL；SQL 文件/日志/ORM 输入不支持 |
+| SQL 治理对象模型 | ✔ 工作空间、审核工单、审批流（风险等级/多审核节点）、规则模板与历史记录 | ✔ 多阶段冻结审批、变更单、执行人、回滚单、查询授权、审计日志 |
+| 结果可解释性与可操作性 | ✔ 规则原因/修复建议/正反示例；SQL 位置与规则说明；重写与索引建议可执行 | ✔ AI 诊断提供根因、索引建议、SQL 改写建议与验证步骤；建议索引 DDL 可进入 AI Precheck 与变更单 |
+
+## 3. SQL 审核与治理方向核心能力矩阵
+
+沿用总览页 [SQL 审核与治理方向核心能力矩阵](/product-comparison/sql-tool-comparison-2026) 的维度：
+
+| 能力维度 | PawSQL | Yearning v4 |
+|---|---|---|
+| 规则体系与审核深度 | ✔ 语法/规范/安全/性能审核；站内元数据 220 条审核规则 + 40 条优化规则；解析 + 语义分析 + 数据库专项规则，支持存储过程 | ✔ 确定性检查 + AI SQL Precheck 两阶段预检；SQL 指纹归并；规则数量官方未公开 |
+| 数据库覆盖 | 整体支持 20+ 种数据库（部分库/版本限制）；另提供免费社区版 | MySQL 5.7+、PostgreSQL 14+、TiDB、OceanBase、PolarDB（MySQL/PG 模式） |
+| 工单 / 审批 | ✔ 审批流配置：风险等级门槛、提交复核、多审核节点、执行上线 | ✔ `1..N` 数据源阶段、`1..10` 审批步骤、提交时冻结快照、执行人控制 |
+| CI/CD 与 IDE 集成 | ✔ GitHub/GitLab/Coding 等 CI 连接器；DBeaver/IDEA/DataGrip/PyCharm/VS Code | △ OpenAPI 3、SSE、Agent Skill（Claude Code/Codex CLI 等）用于集成；IDE 插件与独立 CI/CD 连接器不支持 |
+| 附带优化能力（改写 / 索引 / 验证） | ✔ 查询重写 + 智能索引推荐 + 自动化性能验证 + 执行计划分析 | △ 性能诊断提供根因分析、索引建议、SQL 改写建议与验证步骤建议；自动前后执行计划/代价对比不支持 |
+
+## 4. 交付与采购属性
+
+以下属性用于部署、采购和长期使用判断，不属于 SQL 治理基础能力：
+
+| 属性 | PawSQL | Yearning v4 |
+|---|---|---|
+| 部署形态与数据边界 | Cloud + 私有部署（企业版 License，另提供免费社区版） | 自托管（Docker Compose / Kubernetes）；元数据存储需 PostgreSQL 14–18 |
+| 许可 / 版本 / 费用 | 商业；另提供免费社区版；Cloud 与企业版以官方为准 | AGPL-3.0-or-later 与商业双许可；v4.0.0（2026-12-22）；商业许可与支持联系维护方 |
+| 集成方式 | Web、IDE（DBeaver/IDEA/DataGrip/PyCharm/VS Code）、API/Webhook、MCP、CI/CD 连接器 | OpenAPI 3、SSE、Agent Skill（Claude Code/Codex CLI 等）、LDAP/OIDC、Email/DingTalk/Feishu/Slack |
+| 维护与时效 | 站内文档持续更新；社区版能力边界见官方文档 | GitHub 仓库持续维护；v4 发布时间较新（2026-12-22），v3 升级需按官方迁移指南执行 |
+
+## 5. 关键差异解读
+
+### 5.1 审核路径：AI 预检与变更冻结 vs 规则审核与优化闭环
+
+Yearning v4 的核心特色是“确定性检查 + AI SQL Precheck”两阶段预检，并在提交时冻结规则、数据源阶段、审批步骤、SQL 哈希与预检快照；它更偏数据库变更治理与 AI 辅助审核。
+
+PawSQL 通过 SQL 解析、语义分析、数据库元数据与专项规则进行结构化审核，规则元数据为 220 条审核规则 + 40 条优化规则，并与重写、索引推荐和性能验证共享工作空间上下文。若重点在变更单的不可变审批与执行控制，Yearning 更直接；若重点是审核后的优化与验证，PawSQL 的闭环更完整。
+
+### 5.2 执行、回滚与在线 DDL
+
+Yearning v4 内置多阶段审批与执行控制，MySQL 5.7+ 支持进程内 `gh-ost` Online DDL，并支持 MySQL/PostgreSQL 兼容引擎的 DDL/DML 自动回滚与回滚单审批；适合把数据库变更纳入严格治理流程的团队。
+
+PawSQL 提供审批流、提交复核、多审核节点与执行上线，并可结合 CI/CD 门禁与 IDE/API/MCP 集成；但数据库变更执行与回滚的具体能力需按 PawSQL 及配套变更平台文档核对，不能简单等同于 Yearning 的变更执行引擎。
+
+### 5.3 优化建议与验证闭环
+
+Yearning v4 的性能诊断可从 `performance_schema` / `pg_stat_statements` 采集 Top SQL，生成根因分析、索引建议、SQL 改写建议与验证步骤建议，并可将索引 DDL 送入 AI 预检与变更单；这属于诊断建议，并非自动执行优化前后执行计划/代价对比。
+
+PawSQL 文档明确提供查询重写优化、智能索引推荐、执行计划分析与自动化性能验证（对比优化前后执行计划与 Cost）。如果团队需要“审核发现问题 → 生成可执行改写/索引方案 → 验证效果”，PawSQL 更匹配。
+
+### 5.4 数据库范围、集成与版本边界
+
+Yearning v4 支持 MySQL、PostgreSQL、TiDB、OceanBase、PolarDB，提供 OpenAPI 3、SSE 与 Agent Skill；未见到 IDE 插件或独立 CI/CD 连接器说明（不支持）。其 v4.0.0 发布于 2026-12-22，若从 v3 升级需按官方迁移指南确认。
+
+PawSQL 整体支持 20+ 种数据库，覆盖传统关系型、国产/分布式与 Hive，并提供 IDE、CI/CD、API/Webhook、MCP 等入口。若环境包含 Oracle、SQL Server、DB2、达梦、GoldenDB 或其他国产数据库，需重点核对 PawSQL 的能力矩阵。
+
+## 6. 按场景选型建议与双方适用边界
+
+| 场景 | 更适合 | 原因 |
+|---|---|---|
+| 希望使用开源自建，重点是变更单、多阶段审批、执行与回滚 | Yearning v4 | AGPL-3.0-or-later 自托管；冻结多阶段审批、执行人控制、自动回滚与审计日志 |
+| 需要 MySQL 进程内 `gh-ost` Online DDL 或回滚单审批 | Yearning v4 | README 明确内置进程内 `gh-ost` 与跨引擎回滚能力（v4） |
+| 需要 SQL 审核 + 重写 + 索引推荐 + 性能验证一体化 | PawSQL | 同一平台集成 SQL 审核、查询重写、智能索引推荐、执行计划分析与自动化性能验证 |
+| 需要工作空间上下文、SQL 文件/日志/MyBatis 输入 | PawSQL | 工作空间支持数据库连接或 DDL 建模；输入支持 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper |
+| 需要 Oracle、SQL Server、国产/分布式或 Hive 等 20+ 种数据库 | PawSQL | 整体支持 20+ 种数据库，社区版另提供免费使用 |
+| 需要 IDE、CI/CD、API/Webhook、MCP 集成 | PawSQL | 提供 IDE 插件、CI/CD 连接器、API/Webhook 与 MCP；Yearning 以 OpenAPI 3 / SSE / Agent Skill 为主 |
+
+```mermaid
+flowchart TD
+  A["选择 SQL 审核治理工具"] --> B{"重点是否是数据库变更工单、冻结审批与执行回滚？"}
+  B -->|是| C["Yearning v4（按数据库与版本核对）"]
+  B -->|否| D{"是否需要 SQL 审核 + 重写 + 索引 + 性能验证一体化？"}
+  D -->|是| E["PawSQL"]
+  D -->|否| F{"是否需要 Oracle/SQL Server/国产数据库或 IDE/CI-CD 集成？"}
+  F -->|是| G["PawSQL（按数据库能力矩阵核对）"]
+  F -->|否| H["Yearning v4 / PawSQL 按场景核对"]
+```
+
+### 更适合 Yearning 的场景
+
+- 希望使用 AGPL-3.0-or-later 开源自建，数据与元数据保存在自有环境。
+- 重点是变更单、冻结多阶段审批、执行人控制、执行/回滚与查询授权。
+- 需要 AI SQL Precheck（支持 OpenAI 兼容 API 或本地离线模型）与 MySQL 进程内 `gh-ost` Online DDL。
+- 环境为 MySQL、PostgreSQL、TiDB、OceanBase 或 PolarDB，接受 v4 新版本的成熟度与迁移成本。
+
+### 更适合 PawSQL 的场景
+
+- 需要 SQL 审核、查询重写、智能索引推荐、自动化性能验证与生产治理的一体化闭环。
+- 需要工作空间上下文，以及 SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入。
+- 需要 20+ 种数据库覆盖与国产/分布式/Hive 优化能力。
+- 需要 Cloud/私有部署、免费社区版，或 IDE/CI-CD/API/Webhook/MCP 集成。
+
+### 双方边界与职责说明
+
+- **Yearning v4**：v4.0.0 发布于 2026-12-22，较新；AGPL-3.0-or-later / 商业双许可；v3 升级需按官方迁移指南执行；IDE 插件与独立 CI/CD 连接器不支持；性能诊断提供建议而非自动前后验证。
+- **PawSQL**：优化效果依赖工作空间上下文；自动审核不会执行 SQL，也不替代业务验证、数据库权限、变更审批、备份和回退机制；另提供免费社区版。
+
+## 7. 常见问题（FAQ）
+
+### Yearning v4 支持哪些数据库？
+
+按 Yearning v4 README，支持 MySQL 5.7+（5.7 / 8.0 / 8.4 LTS）、PostgreSQL 14+、TiDB、OceanBase、PolarDB（MySQL/PostgreSQL 模式）。
+
+### Yearning v4 的许可证是什么？
+
+AGPL-3.0-or-later 与商业双许可；商业许可与支持可联系维护方。自托管需部署 PostgreSQL 14–18 作为元数据存储。
+
+### Yearning 能做 SQL 重写、索引推荐和性能验证吗？
+
+Yearning v4 性能诊断提供根因分析、索引建议、SQL 改写建议与验证步骤建议，性能数据来自 `performance_schema` / `pg_stat_statements`；这属于诊断建议，并非自动执行优化前后执行计划/代价对比。PawSQL 明确提供查询重写、智能索引推荐与自动化性能验证。
+
+### Yearning 和 PawSQL 都有审批流程吗？
+
+两者都支持审批流。Yearning v4 支持 `1..N` 数据源阶段、`1..10` 审批步骤与提交时冻结快照；PawSQL 支持风险等级门槛、提交复核、多审核节点与执行上线。
+
+### 如何选择 Yearning 和 PawSQL？
+
+如果重点是开源自建、变更单、冻结审批、执行/回滚与 AI SQL 预检，优先评估 Yearning v4；如果需要 SQL 审核 + 重写 + 索引 + 性能验证一体化、20+ 种数据库或 IDE/CI-CD/MCP 集成，优先评估 PawSQL。建议结合目标数据库、版本与自有 SQL 样本做 PoC。
+
+## 8. 方法与信息来源
+
+本文按可核查的官方来源收集能力信息，采集截止 **2026-12-23**。竞品能力与定价可能变化，请以各厂商官方页面为准；本文不构成性能排名。
+
+**参考来源：**
+
+- Yearning：[GitHub 仓库](https://github.com/cookieY/Yearning) · [v4 README](https://github.com/cookieY/Yearning/tree/v4)
+- PawSQL：[SQL 质量检查](/features/sql-review) · [查询重写优化](/features/automatic-sql-rewrite) · [智能索引推荐](/features/index-recommendation) · [自动化性能验证](/features/performance-validation) · [SQL 质量门禁](/user-guide/rules-policy/quality-gate) · [支持的数据库](/getting-started/supported-databases) · [选择使用方式](/getting-started/choose-access)
+- 系列总览：[2026 年 SQL 审核与优化工具选型指南](/product-comparison/sql-tool-comparison-2026)
