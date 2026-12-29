@@ -51,13 +51,13 @@ SQL 审核平台、SQL 优化工具、慢 SQL 诊断系统，经常被放在同�
 
 | 主要需求 | 优先关注的产品 | 选型时重点核对 |
 |---|---|---|
-| 国内企业 SQL 审核与治理 | PawSQL、SQLE、Bytebase、SQM、DBdoctor | 多数据库支持、审核规则深度、审批流程、IDE 与 CI/CD 集成 |
-| 自动 SQL 优化与开发者自助 | PawSQL、EverSQL（Aiven）；PostgreSQL 专项可看 pganalyze | SQL 重写、索引推荐、上下文获取、执行计划与性能验证 |
-| 性能诊断与慢 SQL 治理 | PawSQL、DBdoctor、腾讯云 DBbrain、阿里云 DAS | 慢 SQL 采集、根因诊断、运行时监控、优化前后对比 |
-| 私有化部署或数据不能出内网 | PawSQL、SQLE、Bytebase、SQM、DBdoctor、Yearning、Archery 等 | 数据边界、数据库类型、版本与许可、审批及运维要求 |
+| 国内企业 SQL 审核与治理 | SQLE、Bytebase、SQM、DBdoctor、PawSQL | 多数据库支持、审核规则深度、审批流程、IDE 与 CI/CD 集成 |
+| 自动 SQL 优化与开发者自助 | EverSQL（Aiven）、pganalyze（PostgreSQL 专项）、PawSQL | SQL 重写、索引推荐、上下文获取、执行计划与性能验证 |
+| 性能诊断与慢 SQL 治理 | DBdoctor、腾讯云 DBbrain、阿里云 DAS、PawSQL | 慢 SQL 采集、根因诊断、运行时监控、优化前后对比 |
+| 私有化部署或数据不能出内网 | SQLE、Bytebase、SQM、DBdoctor、Yearning、Archery、PawSQL 等 | 数据边界、数据库类型、版本与许可、审批及运维要求 |
 | 审核、重写、索引推荐和效果验证一体化 | PawSQL、DBdoctor | 是否覆盖完整优化链路，以及各环节的适用数据库范围 |
 | 单一云平台内的数据库运维与优化 | 腾讯云 DBbrain、阿里云 DAS/DMS；可将 PawSQL 作为跨云或私有化方案对照 | 云平台绑定程度、托管数据库范围、云内监控和自治能力 |
-| 免费、开源或轻量替代 | PawSQL 免费社区版、Yearning、Archery、SOAR、SQLAdvisor | 开源许可证、数据库覆盖、项目维护状态和能力边界 |
+| 免费、开源或轻量替代 | Yearning、Archery、SOAR、SQLAdvisor、PawSQL 免费社区版 | 开源许可证、数据库覆盖、项目维护状态和能力边界 |
 
 **说明：** 本文对比 13 款竞品，PawSQL 单独列出并参与各方向对比，不计入 13 款竞品数量。产品优先关注名单是场景筛选结果，不代表性能排名或无条件推荐。具体选择仍需结合目标数据库、SQL 样本和部署要求进行验证。
 
@@ -456,12 +456,12 @@ DBdoctor 更强调私有化环境下的运行时采集、根因诊断和 SQL 治
 
 | 场景 | 建议优先比较 | 选型重点 |
 |---|---|---|
-| 国内企业 SQL 审核与治理 | PawSQL、SQLE、Bytebase、SQM、DBdoctor | 多数据库与国产数据库支持、审核深度、审批流、IDE/CI 集成和私有部署 |
-| 性能诊断与慢 SQL 治理 | PawSQL、DBdoctor、DBbrain、DAS | 运行时采集、根因定位、慢 SQL 闭环、执行计划和优化验证 |
-| 自动 SQL 优化与开发者自助 | PawSQL、EverSQL（Aiven）；PostgreSQL 专项比较 pganalyze | 单条 SQL 输入方式、上下文获取、重写质量、索引推荐及验证方式 |
+| 国内企业 SQL 审核与治理 | SQLE、Bytebase、SQM、DBdoctor、PawSQL | 多数据库与国产数据库支持、审核深度、审批流、IDE/CI 集成和私有部署 |
+| 性能诊断与慢 SQL 治理 | DBdoctor、DBbrain、DAS、PawSQL | 运行时采集、根因定位、慢 SQL 闭环、执行计划和优化验证 |
+| 自动 SQL 优化与开发者自助 | EverSQL（Aiven）、pganalyze（PostgreSQL 专项）、PawSQL | 单条 SQL 输入方式、上下文获取、重写质量、索引推荐及验证方式 |
 | 开源或轻量方案 | Yearning、Archery、SOAR、SQLAdvisor；也可评估 PawSQL 免费社区版 | 数据库覆盖、项目活跃度、许可证、功能组合和后续维护成本 |
 | 单一云平台内数据库运维 | 腾讯云 DBbrain、阿里云 DAS/DMS | 与云平台数据库、监控、告警和自治能力的集成深度 |
-| 必须私有化或多云/混合部署 | PawSQL、SQLE、Bytebase、SQM、DBdoctor、Yearning、Archery 等 | 私有部署能力、跨数据库支持、数据边界和统一治理流程 |
+| 必须私有化或多云/混合部署 | SQLE、Bytebase、SQM、DBdoctor、Yearning、Archery、PawSQL 等 | 私有部署能力、跨数据库支持、数据边界和统一治理流程 |
 
 ### 8.2 PawSQL 的能力覆盖
 
@@ -516,20 +516,20 @@ SQL 审核工具以规则检查、质量门禁和工单审批为中心，回答�
 
 ### 参考资料
 
-- PawSQL：支持的数据库、选择使用方式、查询重写优化、智能索引推荐、自动化性能验证。
-- SQLE：GitHub 仓库、社区版与企业版功能对比。
-- DBdoctor：官网、下载页。
-- SQM（云和恩墨）：官方新闻资料（2022 年）。
-- Bytebase：SQL Review、支持的数据库、定价与许可证。
-- Yearning：GitHub 仓库、v4 README。
-- Archery：GitHub 仓库。
-- EverSQL / Aiven：EverSQL 官网、Aiven SQL Query Optimizer。
-- pganalyze：官网、Indexing Engine、定价。
-- SOAR：GitHub 仓库。
-- SQLAdvisor：GitHub 仓库。
-- 腾讯云 DBbrain：SQL 优化、功能列表、审计配置。
-- 阿里云 DAS：自动 SQL 优化、支持的数据库引擎与功能。
-- 阿里云 DMS：SQL 审核。
+- PawSQL：[支持的数据库](/getting-started/supported-databases)、[选择使用方式](/getting-started/choose-access)、[查询重写优化](/features/automatic-sql-rewrite)、[智能索引推荐](/features/index-recommendation)、[自动化性能验证](/features/performance-validation)。
+- SQLE：[GitHub 仓库](https://github.com/actiontech/sqle)、[社区版与企业版功能对比](https://actiontech.github.io/sqle-docs/docs/support/compare)。
+- DBdoctor：[官网](https://www.dbdoctor.cn/)、[下载页](https://www.dbdoctor.cn/product/11)。
+- SQM（云和恩墨）：[官方新闻资料（2022 年）](https://en.enmotech.com/about/news/1257)、[产品页](https://www.enmotech.com/products/sqm)。
+- Bytebase：[SQL Review](https://www.bytebase.com/sql-review/)、[支持的数据库](https://www.bytebase.com/docs/introduction/supported-databases/)、[定价](https://www.bytebase.com/pricing/)、[LICENSE](https://github.com/bytebase/bytebase/blob/main/LICENSE)。
+- Yearning：[GitHub 仓库](https://github.com/cookieY/Yearning)、[v4 README](https://github.com/cookieY/Yearning/tree/v4)。
+- Archery：[GitHub 仓库](https://github.com/hhyo/Archery)、[官方文档](https://archerydms.com/)。
+- EverSQL / Aiven：[EverSQL 官网](https://www.eversql.com/)、[Aiven SQL Query Optimizer](https://aiven.io/tools/sql-query-optimizer)。
+- pganalyze：[官网](https://pganalyze.com/)、[Indexing Engine](https://pganalyze.com/docs/indexing-engine)、[定价](https://pganalyze.com/pricing)。
+- SOAR：[GitHub 仓库](https://github.com/XiaoMi/soar)。
+- SQLAdvisor：[GitHub 仓库](https://github.com/Meituan-Dianping/SQLAdvisor)。
+- 腾讯云 DBbrain：[SQL 优化](https://cloud.tencent.com/document/product/1130/39081)、[功能列表](https://cloud.tencent.com/document/product/1130/49291)、[审计配置](https://cloud.tencent.com/document/product/1130/49728)。
+- 阿里云 DAS：[自动 SQL 优化](https://help.aliyun.com/zh/das/user-guide/automatic-sql-optimization)、[支持的数据库引擎与功能](https://www.alibabacloud.com/help/en/das/product-overview/supported-database-engines-and-features)。
+- 阿里云 DMS：[SQL 审核](https://help.aliyun.com/zh/dms/sql-review)。
 
 ---
 
