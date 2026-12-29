@@ -264,7 +264,13 @@
                   "product-comparison/pawsql-vs-sqle",
                   "product-comparison/pawsql-vs-sqm",
                   "product-comparison/pawsql-vs-bytebase",
-                  "product-comparison/pawsql-vs-dbdoctor"
+                  "product-comparison/pawsql-vs-dbdoctor",
+                  "product-comparison/pawsql-vs-pganalyze",
+                  "product-comparison/pawsql-vs-yearning",
+                  "product-comparison/pawsql-vs-archery",
+                  "product-comparison/pawsql-vs-dbbrain",
+                  "product-comparison/pawsql-vs-das",
+                  "product-comparison/pawsql-vs-dms"
                 ]
               }
             ]
