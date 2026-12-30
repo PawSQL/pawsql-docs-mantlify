@@ -14,7 +14,7 @@ authors:
 - pawsql
 owners:
 - pawsql
-lastReviewed: 2026-12-28
+lastReviewed: 2026-12-30
 tags:
 - 工具选型
 - SQL诊断
@@ -70,11 +70,11 @@ PawSQL 是面向开发、测试、DBA 与企业数据库治理团队的 SQL 工�
 
 | 基础能力 | PawSQL | DBdoctor |
 |---|---|---|
-| 数据源与 SQL 方言覆盖 | ✔ 整体支持 20+ 种数据库；社区版 MySQL/PostgreSQL；支持分布式/Hive 专项 | ✔ 官网称适配 20 余款数据库（MySQL、PostgreSQL、Oracle、SQL Server、DB2、Redis、MongoDB、PolarDB、OceanBase、TDSQL、达梦、Kingbase、GaussDB 等） |
+| 数据源与 SQL 方言覆盖 | ✔ 整体支持 20+ 种数据库；另提供免费社区版；支持分布式/Hive 专项 | ✔ 官网称适配 20 余款数据库（MySQL、PostgreSQL、Oracle、SQL Server、DB2、Redis、MongoDB、PolarDB、OceanBase、TDSQL、达梦、Kingbase、GaussDB 等） |
 | SQL 解析与语义理解 | ✔ 统一 SQL 解析 + 语义分析 + 数据库元数据 + 数据库专项规则；支持存储过程等对象 | ✔ SQL 性能审核、规则审核与根因分析（官网）；解析/语义实现细节未公开 |
 | SQL 上下文与元数据获取 | ✔ 工作空间：连接数据库或上传/手工 DDL，获取表/索引/统计信息/执行计划 | ✔ eBPF 内核采集、实例监控、执行计划与慢 SQL（官网）；元数据获取方式细节不支持 |
 | 输入形态与工作负载覆盖 | ✔ SQL 文本、SQL 文件、数据库日志、MyBatis Mapper 等输入（站内文档口径） | ✔ 实时抓取慢 SQL、按 SQL 指纹聚合；其他输入形态不支持 |
-| SQL 治理对象模型 | ✔ 工作空间、审核工单、审批流（风险等级/多审核节点）、规则模板与历史记录 | △ SQL 变更/查询安全治理、工单（首页提及）；流程深度与审批细节不支持 |
+| SQL 治理对象模型 | ✔ 工作空间、审核工单、审批流（风险等级/多审核节点）、规则模板与历史记录 | △ SQL 变更/查询安全治理、工单（首页提及）；审批流与流程细节未见明确说明 |
 | 结果可解释性与可操作性 | ✔ 规则原因/修复建议/正反示例；SQL 位置与规则说明；重写与索引建议可执行 | ✔ 优化建议、Cost 优化器评估改写前后性能、锁可视化/根因分析；文档链接/位置展示细节不支持 |
 
 ## 3. 性能诊断与慢 SQL 治理方向核心能力矩阵
@@ -84,7 +84,7 @@ PawSQL 是面向开发、测试、DBA 与企业数据库治理团队的 SQL 工�
 | 能力维度 | PawSQL | DBdoctor |
 |---|---|---|
 | 平台 / 生态 | Cloud + 私有部署（企业版 License，另提供免费社区版） | 私有化 + 在线试用（非云平台绑定）；免费版/企业版 |
-| 支持数据库范围 | 整体支持 20+ 种数据库（部分库/版本限制）；社区版 MySQL/PostgreSQL | 官网称适配 20 余款数据库（含关系型、Redis、MongoDB、国产/分布式数据库等） |
+| 支持数据库范围 | 整体支持 20+ 种数据库（部分库/版本限制）；另提供免费社区版 | 官网称适配 20 余款数据库（含关系型、Redis、MongoDB、国产/分布式数据库等） |
 | 诊断 / 慢 SQL | ✔ 慢 SQL 批量治理、执行计划分析与可视化、性能验证 | ✔ eBPF 内核采集、实例监控、锁问题可视化、慢 SQL 闭环、根因诊断、健康报告等 |
 | SQL 优化与索引 | ✔ 查询重写、智能索引推荐、自动化性能验证 | ✔ 大模型 SQL 改写、索引推荐、外置 Cost 优化器评估改写前后性能；SQL 性能审核 |
 | 审计 / 安全 | △ 自动审核不执行 SQL，不替代业务验证、权限、变更审批、备份与回退；审核与审批流见方向矩阵一 | △ SQL 变更/查询安全治理、敏感数据脱敏/扫描、可视化操作审计（官网）；审计深度与合规认证以官方为准 |
@@ -196,4 +196,4 @@ DBdoctor 下载页提供免费版（永久免费）与企业版（免费试用�
 
 - DBdoctor：[官网](https://www.dbdoctor.cn/) · [下载页](https://www.dbdoctor.cn/product/11)
 - PawSQL：[SQL 质量检查](/features/sql-review) · [查询重写优化](/features/automatic-sql-rewrite) · [智能索引推荐](/features/index-recommendation) · [自动化性能验证](/features/performance-validation) · [执行计划分析](/features/execution-plan-visualization) · [SQL 质量门禁](/user-guide/rules-policy/quality-gate) · [PawSQL 社区版](/user-guide/installation/community) · [支持的数据库](/getting-started/supported-databases) · [选择使用方式](/getting-started/choose-access)
-- 系列总览：[2026 年 SQL 审核与优化工具选型指南](/product-comparison/sql-tool-comparison-2026)
+- 系列总览：[SQL 审核、SQL 优化、慢 SQL 诊断有什么区别？2026 年 14 款主流 SQL 工具深度对比](/product-comparison/sql-tool-comparison-2026)
