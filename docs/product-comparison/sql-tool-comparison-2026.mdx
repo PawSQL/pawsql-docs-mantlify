@@ -1,7 +1,7 @@
 ---
 id: blog-sql-tool-comparison-2026
-title: SQL 审核、SQL 优化、慢 SQL 诊断有什么区别？2026 年 13 款数据库工具深度对比
-description: SQL 审核、自动 SQL 优化和慢 SQL 诊断经常被归入“数据库工具”，但三者解决的问题并不相同。本文梳理 13 款主流产品，从产品定位、SQL 治理基础能力、方向核心能力和部署交付方式四个维度进行比较，帮助开发团队、DBA 和数据库治理团队按真实场景选型。
+title: SQL 审核、SQL 优化、慢 SQL 诊断有什么区别？2026 年 14 款主流 SQL 工具深度对比
+description: SQL 审核、自动 SQL 优化和慢 SQL 诊断经常被归入“数据库工具”，但三者解决的问题并不相同。本文梳理 14 款主流 SQL 工具，按三类工具边界、六项 SQL 治理基础能力、三向能力矩阵与部署交付属性进行比较，帮助开发团队、DBA 和数据库治理团队按真实场景选型。
 type: article
 subtype: blog
 layout: detail
@@ -27,7 +27,7 @@ tags:
 **更新日期：** 2026 年 12 月 28 日  
 **信息采集截止：** 2026 年 12 月 23 日  
 
-**摘要：** SQL 审核、自动 SQL 优化和慢 SQL 诊断经常被归入“数据库工具”，但三者解决的问题并不相同。本文梳理 13 款主流产品，从产品定位、SQL 治理基础能力、方向核心能力和部署交付方式四个维度进行比较，帮助开发团队、DBA 和数据库治理团队按真实场景选型。
+**摘要：** SQL 审核、自动 SQL 优化和慢 SQL 诊断经常被归入“数据库工具”，但三者解决的问题并不相同。本文梳理 14 款主流 SQL 工具，按三类工具边界、六项 SQL 治理基础能力、三向能力矩阵与部署交付属性进行比较，帮助开发团队、DBA 和数据库治理团队按真实场景选型。
 
 > **先看结论：** SQL 审核关注上线前的质量门禁与治理流程；自动 SQL 优化关注查询重写、索引推荐和优化效果验证；慢 SQL 诊断关注生产环境中的性能异常、根因定位与治理闭环。选型时应先明确方向，再比较能力深度，最后评估部署、许可和采购条件。
 
@@ -45,144 +45,44 @@ SQL 审核平台、SQL 优化工具、慢 SQL 诊断系统，经常被放在同�
 
 选型还需要回答几个更具体的问题：工具是否理解目标数据库的 SQL 方言？能否结合表结构、索引和统计信息分析 SQL？能否输出可执行的改写语句或索引 DDL？优化建议是否能够通过执行计划或代价对比进行验证？能否接入现有研发流程、CI/CD 和云上运维体系？
 
-本文将 13 款主流产品划分为 SQL 审核与治理、自动 SQL 优化与索引建议、性能诊断与慢 SQL 治理三个方向。我们先建立统一的基础能力框架，再分别比较各方向的核心能力，最后给出场景化选型建议。
+本文将 14 款主流 SQL 工具划分为 SQL 审核与治理、自动 SQL 优化与索引建议、性能诊断与慢 SQL 治理三个方向。我们先建立统一的基础能力框架，再分别比较各方向的核心能力，最后给出场景化选型建议。
 
 ## 二、先用 30 秒判断：你需要哪一类工具？
 
 | 主要需求 | 优先关注的产品 | 选型时重点核对 |
 |---|---|---|
-| 国内企业 SQL 审核与治理 | SQLE、Bytebase、SQM、DBdoctor、PawSQL | 多数据库支持、审核规则深度、审批流程、IDE 与 CI/CD 集成 |
-| 自动 SQL 优化与开发者自助 | EverSQL（Aiven）、pganalyze（PostgreSQL 专项）、PawSQL | SQL 重写、索引推荐、上下文获取、执行计划与性能验证 |
-| 性能诊断与慢 SQL 治理 | DBdoctor、腾讯云 DBbrain、阿里云 DAS、PawSQL | 慢 SQL 采集、根因诊断、运行时监控、优化前后对比 |
-| 私有化部署或数据不能出内网 | SQLE、Bytebase、SQM、DBdoctor、Yearning、Archery、PawSQL 等 | 数据边界、数据库类型、版本与许可、审批及运维要求 |
+| 国内企业 SQL 审核与治理 | SQLE、PawSQL、Bytebase、SQM、DBdoctor | 多数据库支持、审核规则深度、审批流程、IDE 与 CI/CD 集成 |
+| 自动 SQL 优化与开发者自助 | EverSQL（Aiven）、PawSQL、pganalyze（PostgreSQL 专项） | SQL 重写、索引推荐、上下文获取、执行计划与性能验证 |
+| 性能诊断与慢 SQL 治理 | DBdoctor、PawSQL、腾讯云 DBbrain、阿里云 DAS | 慢 SQL 采集、根因诊断、运行时监控、优化前后对比 |
+| 私有化部署或数据不能出内网 | SQLE、PawSQL、Bytebase、SQM、DBdoctor、Yearning、Archery 等 | 数据边界、数据库类型、版本与许可、审批及运维要求 |
 | 审核、重写、索引推荐和效果验证一体化 | PawSQL、DBdoctor | 是否覆盖完整优化链路，以及各环节的适用数据库范围 |
-| 单一云平台内的数据库运维与优化 | 腾讯云 DBbrain、阿里云 DAS/DMS；可将 PawSQL 作为跨云或私有化方案对照 | 云平台绑定程度、托管数据库范围、云内监控和自治能力 |
-| 免费、开源或轻量替代 | Yearning、Archery、SOAR、SQLAdvisor、PawSQL 免费社区版 | 开源许可证、数据库覆盖、项目维护状态和能力边界 |
+| 单一云平台内的数据库运维与优化 | 腾讯云 DBbrain、阿里云 DAS/DMS；跨云或私有化可评估 PawSQL | 云平台绑定程度、托管数据库范围、云内监控和自治能力 |
+| 免费、开源或轻量替代 | Yearning、Archery、PawSQL 免费社区版、SOAR、SQLAdvisor | 开源许可证、数据库覆盖、项目维护状态和能力边界 |
 
-**说明：** 本文对比 13 款竞品，PawSQL 单独列出并参与各方向对比，不计入 13 款竞品数量。产品优先关注名单是场景筛选结果，不代表性能排名或无条件推荐。具体选择仍需结合目标数据库、SQL 样本和部署要求进行验证。
+**说明：** 本文对比 14 款主流 SQL 工具，PawSQL 是其中之一，与其他工具按同一框架对比。产品优先关注名单是场景筛选结果，不代表性能排名或无条件推荐。具体选择仍需结合目标数据库、SQL 样本和部署要求进行验证。
 
 ## 三、三类工具有什么区别？先看能力边界
 
 SQL 审核、自动 SQL 优化和慢 SQL 诊断并不是一条必须依次经过的流水线，而是面向不同工作目标的三类工具。它们可能共享 SQL 解析、执行计划分析等技术，也可能在功能上交叉；真正的区别在于**主要解决的问题、典型使用时点和最终交付结果**。
 
 <style>{`
-.sql-tool-boundary {
-  margin: 1.25rem 0 1.5rem;
-  padding: 1.25rem;
-  border: 1px solid #dbe3ec;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #fbfcfe 0%, #f6f8fb 100%);
-  color: #172b45;
-}
-.sql-tool-boundary__header { margin-bottom: 1rem; }
-.sql-tool-boundary__eyebrow {
-  display: inline-block;
-  margin-bottom: .35rem;
-  color: #526b86;
-  font-size: .76rem;
-  font-weight: 700;
-  letter-spacing: .06em;
-}
-.sql-tool-boundary__title {
-  margin: 0 0 .35rem;
-  font-size: 1.18rem;
-  line-height: 1.45;
-  font-weight: 750;
-}
-.sql-tool-boundary__subtitle {
-  margin: 0;
-  color: #526174;
-  font-size: .9rem;
-  line-height: 1.65;
-}
-.sql-tool-boundary__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .8rem;
-}
-.sql-tool-boundary__card {
-  min-width: 0;
-  padding: 1rem;
-  border: 1px solid #d8e1eb;
-  border-top: 4px solid #456584;
-  border-radius: 10px;
-  background: #fff;
-}
-.sql-tool-boundary__stage {
-  display: inline-block;
-  margin-bottom: .55rem;
-  padding: .2rem .5rem;
-  border-radius: 999px;
-  background: #edf2f7;
-  color: #405a74;
-  font-size: .73rem;
-  font-weight: 700;
-}
-.sql-tool-boundary__card h3 {
-  margin: 0 0 .55rem;
-  font-size: 1rem;
-  line-height: 1.45;
-}
-.sql-tool-boundary__question {
-  min-height: 2.8em;
-  margin: 0 0 .8rem;
-  color: #334e68;
-  font-size: .88rem;
-  font-weight: 650;
-  line-height: 1.5;
-}
-.sql-tool-boundary__item { margin-top: .65rem; }
-.sql-tool-boundary__label {
-  display: block;
-  margin-bottom: .18rem;
-  color: #526b86;
-  font-size: .72rem;
-  font-weight: 750;
-  letter-spacing: .025em;
-}
-.sql-tool-boundary__value {
-  margin: 0;
-  color: #334155;
-  font-size: .82rem;
-  line-height: 1.6;
-}
-.sql-tool-boundary__foundation {
-  display: grid;
-  grid-template-columns: minmax(150px, .8fr) 2fr;
-  gap: .6rem 1rem;
-  margin-top: .9rem;
-  padding: .8rem 1rem;
-  border: 1px dashed #9aafc3;
-  border-radius: 9px;
-  background: #f0f4f8;
-}
-.sql-tool-boundary__foundation strong {
-  color: #29445f;
-  font-size: .82rem;
-}
-.sql-tool-boundary__foundation span {
-  color: #526174;
-  font-size: .8rem;
-  line-height: 1.55;
-}
-.sql-tool-boundary__note {
-  margin: .75rem 0 0;
-  color: #526174;
-  font-size: .78rem;
-  line-height: 1.6;
-}
-.sql-tool-boundary figcaption {
-  margin-top: .8rem;
-  color: #64748b;
-  font-size: .75rem;
-  line-height: 1.5;
-}
-@media (max-width: 760px) {
-  .sql-tool-boundary { padding: .9rem; }
-  .sql-tool-boundary__grid { grid-template-columns: 1fr; }
-  .sql-tool-boundary__question { min-height: 0; }
-  .sql-tool-boundary__foundation { grid-template-columns: 1fr; gap: .25rem; }
-}
+.sql-tool-boundary { margin: 1.25rem 0 1.5rem; padding: 1rem; border: 1px solid rgba(127,127,127,.3); border-radius: 12px; background: rgba(127,127,127,.06); color: inherit; }
+.sql-tool-boundary__eyebrow { display: block; margin-bottom: .3rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; opacity: .6; }
+.sql-tool-boundary__title { margin: 0 0 .3rem; font-size: 1.1rem; line-height: 1.4; font-weight: 700; }
+.sql-tool-boundary__subtitle { margin: 0 0 .8rem; font-size: .88rem; line-height: 1.6; opacity: .75; }
+.sql-tool-boundary__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.sql-tool-boundary__card { min-width: 0; padding: .8rem; border: 1px solid rgba(127,127,127,.25); border-top: 3px solid currentColor; border-radius: 9px; }
+.sql-tool-boundary__stage { display: inline-block; margin-bottom: .45rem; padding: .15rem .45rem; border-radius: 999px; background: rgba(127,127,127,.12); font-size: .72rem; font-weight: 700; opacity: .85; }
+.sql-tool-boundary__card h3 { margin: 0 0 .4rem; font-size: .95rem; line-height: 1.4; }
+.sql-tool-boundary__question { margin: 0 0 .5rem; font-size: .86rem; font-weight: 650; line-height: 1.45; }
+.sql-tool-boundary__item { margin-top: .5rem; }
+.sql-tool-boundary__label { display: block; margin-bottom: .1rem; font-size: .7rem; font-weight: 750; opacity: .65; }
+.sql-tool-boundary__value { margin: 0; font-size: .8rem; line-height: 1.5; opacity: .85; }
+.sql-tool-boundary__foundation { margin-top: .7rem; padding: .65rem .8rem; border: 1px dashed rgba(127,127,127,.4); border-radius: 8px; font-size: .8rem; line-height: 1.55; }
+.sql-tool-boundary__foundation strong { margin-right: .4rem; }
+.sql-tool-boundary__note { margin: .55rem 0 0; font-size: .76rem; line-height: 1.5; opacity: .7; }
+.sql-tool-boundary figcaption { margin-top: .6rem; font-size: .74rem; line-height: 1.45; opacity: .65; }
+@media (max-width: 760px) { .sql-tool-boundary { padding: .8rem; } .sql-tool-boundary__grid { grid-template-columns: 1fr; } }
 `}</style>
 
 <figure className="sql-tool-boundary" aria-label="SQL 审核与治理、自动 SQL 优化与索引、性能诊断与慢 SQL 治理三类工具的能力边界示意图">
@@ -293,51 +193,53 @@ SQL 审核、自动 SQL 优化和慢 SQL 诊断并不是一条必须依次经过
 3. **费用与试用：** 免费额度、试用期限、按实例/用户/资源计费方式，以及企业采购条件。
 4. **维护与运维：** 项目更新频率、厂商支持、升级方式、灾备和长期维护成本。
 
-## 五、13 款主流产品速览
+## 五、14 款主流 SQL 工具速览
 
-以下按主要能力方向介绍 13 款竞品。部分产品横跨多个方向，分类是为了帮助读者理解其主要定位，并不意味着产品只能用于单一场景。
+以下按主要能力方向介绍 14 款主流 SQL 工具。部分产品横跨多个方向，分类是为了帮助读者理解其主要定位，并不意味着产品只能用于单一场景。其中已发布单产品对比文章的产品名可直接点击查看详情。
 
 ### 5.1 PawSQL：SQL 工程与治理平台
 
-PawSQL 覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证和生产治理，支持 20+ 种数据库，并提供 Cloud、企业私有部署和免费社区版。平台可通过 Web、IDE 插件、CI/CD、API 和 MCP 等方式接入研发流程。
+PawSQL 覆盖 SQL 审核、查询重写、智能索引推荐、自动化性能验证、生产治理和性能巡检，支持 20+ 种数据库，并提供 Cloud、企业私有部署和免费社区版。其中性能巡检模块覆盖性能巡检功能，可用于发现数据库对象与实例的性能风险；平台可通过 Web、IDE 插件、CI/CD、API 和 MCP 等方式接入研发流程。
 
 PawSQL 的特点是将审核与优化能力放在同一平台内：既可以检查 SQL 质量和风险，也可以进一步分析复杂 SQL、生成查询重写建议、推荐索引，并对优化前后的执行计划或代价进行比较。具体数据库、版本和功能范围仍应以官方支持清单为准。
 
 ### 5.2 企业 SQL 审核与治理
 
-**SQLE（爱可生）**：多数据库 SQL 质量管理平台，覆盖开发、测试、上线发布和生产运行阶段。官方 README 称内置规则库超过 1000 条，但功能对比页按数据源分别列出规则数，例如 MySQL 176 条、PostgreSQL 72 条、SQL Server 24 条，更接近多数据源累计口径；单一数据库可用规则数应按目标库核对。支持自定义规则、审批流程、IDEA/Eclipse 插件、DevOps 流水线和 OpenAPI。社区版仅支持 MySQL，其他数据源主要在企业版。
+**[SQLE（爱可生）](/product-comparison/pawsql-vs-sqle)**：多数据库 SQL 质量管理平台，覆盖开发、测试、上线发布和生产运行阶段。官方 README 称内置规则库超过 1000 条，但功能对比页按数据源分别列出规则数，例如 MySQL 176 条、PostgreSQL 72 条、SQL Server 24 条，更接近多数据源累计口径；单一数据库可用规则数应按目标库核对。支持自定义规则、审批流程、IDEA/Eclipse 插件、DevOps 流水线和 OpenAPI。社区版仅支持 MySQL，其他数据源主要在企业版。
 
-**SQM（云和恩墨）**：SQL 质量管控平台，强调将 SQL 质量管控前置到开发和测试阶段，支持静态 SQL 与实时运行 SQL 审核，并提供优化建议。本文可核查的公开参数主要来自 2022 年官方资料，最新版本和功能边界建议向厂商进一步确认。
+**[SQM（云和恩墨）](/product-comparison/pawsql-vs-sqm)**：SQL 质量管控平台，强调将 SQL 质量管控前置到开发和测试阶段，支持静态 SQL 与实时运行 SQL 审核，并提供优化建议。本文可核查的公开参数主要来自 2022 年官方资料，最新版本和功能边界建议向厂商进一步确认。
 
-**Bytebase**：数据库变更治理与 SQL 审核平台。官方资料称内置 100+ 条规则，覆盖 PostgreSQL、MySQL、SQL Server、Oracle 等 20+ 引擎；支持自托管和 Cloud，提供风险分级审批、CI 集成、Terraform、API 与 MCP。其重点在数据库变更流程、策略和审批治理。
+**[Bytebase](/product-comparison/pawsql-vs-bytebase)**：数据库变更治理与 SQL 审核平台。官方资料称内置 100+ 条规则，覆盖 PostgreSQL、MySQL、SQL Server、Oracle 等 20+ 引擎；支持自托管和 Cloud，提供风险分级审批、CI 集成、Terraform、API 与 MCP。其重点在数据库变更流程、策略和审批治理。
 
-**Yearning**：开源数据库变更治理与 SQL 审核平台，采用 AGPL-3.0-or-later 加商业许可模式。2026 年 12 月 22 日发布的 v4 重构为 Go + React 架构，支持 MySQL、PostgreSQL、TiDB、OceanBase、PolarDB，并提供 AI SQL 预检、多阶段审批、执行和回滚等能力。此前 v3 主要以 MySQL 为主，选型时应明确对应版本。
+**[Yearning](/product-comparison/pawsql-vs-yearning)**：开源数据库变更治理与 SQL 审核平台，采用 AGPL-3.0-or-later 加商业许可模式。2026 年 12 月 22 日发布的 v4 重构为 Go + React 架构，支持 MySQL、PostgreSQL、TiDB、OceanBase、PolarDB，并提供 AI SQL 预检、多阶段审批、执行和回滚等能力。此前 v3 主要以 MySQL 为主，选型时应明确对应版本。
 
-**Archery**：开源 SQL 审核与查询平台，采用 Apache-2.0 许可证。审核能力随数据库类型而异：MySQL、MariaDB、Oracle、MongoDB、ClickHouse、TDengine 支持审核；PostgreSQL 等部分数据库主要支持查询或执行。SQL 优化和索引优化依赖 SOAR、SQLAdvisor 等外部组件集成。
+**[Archery](/product-comparison/pawsql-vs-archery)**：开源 SQL 审核与查询平台，采用 Apache-2.0 许可证。审核能力随数据库类型而异：MySQL、MariaDB、Oracle、MongoDB、ClickHouse、TDengine 支持审核；PostgreSQL 等部分数据库主要支持查询或执行。SQL 优化和索引优化依赖 SOAR、SQLAdvisor 等外部组件集成。
 
-**阿里云 DMS**：数据管理平台（DMS 5.0），SQL 审核工单支持 RDS MySQL、PolarDB、AnalyticDB MySQL、OceanBase、Oracle 等数据库。审核结果包含必须改进、潜在问题、建议改进和索引推荐，并支持工单审批流程。适合重点使用阿里云数据库服务、希望在云平台内完成数据库变更治理的团队。
+**[阿里云 DMS](/product-comparison/pawsql-vs-dms)**：数据管理平台（DMS 5.0），SQL 审核工单支持 RDS MySQL、PolarDB、AnalyticDB MySQL、OceanBase、Oracle 等数据库。审核结果包含必须改进、潜在问题、建议改进和索引推荐，并支持工单审批流程。适合重点使用阿里云数据库服务、希望在云平台内完成数据库变更治理的团队。
 
 ### 5.3 自动 SQL 优化与索引建议
 
-**EverSQL（现并入 Aiven）**：Aiven 官网当前指向 Aiven SQL Query Optimizer，面向 PostgreSQL 和 MySQL，处于 Early Availability 免费阶段，提供索引与 SQL 重写建议，并支持 JetBrains 和 VS Code 插件。免费在线工具采用手动上传 SQL 和元数据的方式，不直接连接数据库。需要数据库连接和持续监控的场景，可进一步了解 Aiven AI Database Optimizer，其提供 30 天免费试用。
+**[EverSQL（现并入 Aiven）](/product-comparison/pawsql-vs-eversql)**：Aiven 官网当前指向 Aiven SQL Query Optimizer，面向 PostgreSQL 和 MySQL，处于 Early Availability 免费阶段，提供索引与 SQL 重写建议，并支持 JetBrains 和 VS Code 插件。免费在线工具采用手动上传 SQL 和元数据的方式，不直接连接数据库。需要数据库连接和持续监控的场景，可进一步了解 Aiven AI Database Optimizer，其提供 30 天免费试用。
 
-**pganalyze**：面向 PostgreSQL 的性能分析与调优顾问，覆盖 Query Advisor、Index Advisor 和 VACUUM Advisor 等。Indexing Engine 基于 pg_stat_statements 采集查询工作负载进行索引推荐，并提供 What-If 假设索引代价分析。该产品为商业产品，提供 14 天免费试用，Enterprise 版本支持自托管。
+**[pganalyze](/product-comparison/pawsql-vs-pganalyze)**：面向 PostgreSQL 的性能分析与调优顾问，覆盖 Query Advisor、Index Advisor 和 VACUUM Advisor 等。Indexing Engine 基于 pg_stat_statements 采集查询工作负载进行索引推荐，并提供 What-If 假设索引代价分析。该产品为商业产品，提供 14 天免费试用，Enterprise 版本支持自托管。
 
-**SOAR（小米）**：开源 SQL 优化与改写工具，采用 Apache-2.0 许可证，主要支持 MySQL 语法族。提供启发式语句优化、多列索引优化、EXPLAIN 解读、SQL 改写、指纹生成和格式化等能力。原文采集时仓库最后一次 push 日期为 2023 年 12 月 15 日，使用前应评估项目维护状态。
+**SOAR（小米）**：开源 SQL 优化与改写工具，采用 Apache-2.0 许可证，主要支持 MySQL 语法族。提供启发式语句优化、多列索引优化、EXPLAIN 解读、SQL 改写、指纹生成和格式化等能力。本文采集时仓库最后一次 push 日期为 2023 年 12 月 15 日，使用前应评估项目维护状态。
 
-**SQLAdvisor（美团点评）**：开源 MySQL 索引优化建议工具，采用 GPL-2.0 许可证。基于 MySQL 原生词法解析，根据 WHERE 条件、聚合条件和多表 JOIN 关系给出索引优化建议。原文采集时仓库最后一次 push 日期为 2023 年 10 月 8 日，适合评估为单点工具，不宜直接等同于完整 SQL 自动优化平台。
+**SQLAdvisor（美团点评）**：开源 MySQL 索引优化建议工具，采用 GPL-2.0 许可证。基于 MySQL 原生词法解析，根据 WHERE 条件、聚合条件和多表 JOIN 关系给出索引优化建议。本文采集时仓库最后一次 push 日期为 2023 年 10 月 8 日，适合评估为单点工具，不宜直接等同于完整 SQL 自动优化平台。
 
 ### 5.4 性能诊断与慢 SQL 治理
 
-**DBdoctor（聚好看）**：数据库性能诊断、SQL 治理与数据安全平台。官网强调 eBPF 内核透视、外置 Cost 优化器、SQL 性能审核、慢 SQL 闭环和大模型 SQL 改写，并称适配 20 余款数据库。提供免费版与私有化企业版，适合关注本地部署、运行时诊断和 SQL 治理的团队。
+**[DBdoctor（聚好看）](/product-comparison/pawsql-vs-dbdoctor)**：数据库性能诊断、SQL 治理与数据安全平台。官网强调 eBPF 内核透视、外置 Cost 优化器、SQL 性能审核、慢 SQL 闭环和大模型 SQL 改写，并称适配 20 余款数据库。提供免费版与私有化企业版，适合关注本地部署、运行时诊断和 SQL 治理的团队。
 
-**腾讯云 DBbrain**：面向腾讯云数据库的智能诊断与优化服务。功能覆盖 MySQL、TDSQL-C、TDSQL MySQL、MariaDB、MongoDB、PostgreSQL、SQL Server、自建 MySQL 等，具体能力随引擎不同而变化。SQL 优化页面提供优化建议、可视化执行计划，以及优化前后的执行计划与代价对比；合规审计仅 MySQL 支持。
+**[腾讯云 DBbrain](/product-comparison/pawsql-vs-dbbrain)**：面向腾讯云数据库的智能诊断与优化服务。功能覆盖 MySQL、TDSQL-C、TDSQL MySQL、MariaDB、MongoDB、PostgreSQL、SQL Server、自建 MySQL 等，具体能力随引擎不同而变化。SQL 优化页面提供优化建议、可视化执行计划，以及优化前后的执行计划与代价对比；合规审计仅 MySQL 支持。
 
-**阿里云 DAS**：数据库自治服务，支持阿里云托管的 RDS、PolarDB、MyBase 等数据库，也支持 ECS 自建和其他云上的部分 MySQL、PostgreSQL、Redis、MongoDB。提供自动 SQL 优化、问题 SQL 识别、索引建议、SQL 洞察和安全审计；部分 MySQL 引擎支持自动创建索引，SQL Review 也仅覆盖部分引擎。
+**[阿里云 DAS](/product-comparison/pawsql-vs-das)**：数据库自治服务，支持阿里云托管的 RDS、PolarDB、MyBase 等数据库，也支持 ECS 自建和其他云上的部分 MySQL、PostgreSQL、Redis、MongoDB。提供自动 SQL 优化、问题 SQL 识别、索引建议、SQL 洞察和安全审计；部分 MySQL 引擎支持自动创建索引，SQL Review 也仅覆盖部分引擎。
 
 ## 六、产品对比：真正拉开差距的是哪些能力？
 
 本节保留三组核心能力矩阵，分别回答三个不同的选型问题。它们不是把所有产品放在一起做单一排名，而是按产品主要任务拆分比较：
+
+> 符号口径：**✔** 官方资料明确支持；**△** 部分支持或依赖特定版本、引擎、部署条件；**不支持** 在本文核查的官方资料中未找到明确支持依据，或官方明确说明不支持。
 
 | 核心矩阵 | 主要回答的问题 | 重点比较维度 |
 |---|---|---|
@@ -345,7 +247,7 @@ PawSQL 的特点是将审核与优化能力放在同一平台内：既可以检�
 | 自动 SQL 优化与索引 | 能否基于 SQL 上下文生成可执行的优化方案，并判断方案价值？ | 输入与上下文、SQL 重写、索引推荐、执行计划分析、性能验证 |
 | 性能诊断与慢 SQL 治理 | 能否从生产运行数据中发现问题、定位原因并推动治理？ | 平台生态、运行时采集、慢 SQL 诊断、优化与索引、审计安全、流程集成 |
 
-**阅读矩阵时请注意：** “未见官方依据”不等于产品在所有版本中绝对不具备该能力；“支持执行计划分析”也不自动等于“支持优化效果验证”。本文在各矩阵中保留这些能力边界，避免把不同层次的功能混为一谈。
+**阅读矩阵时请注意：** “支持执行计划分析”不自动等于“支持优化效果验证”；各矩阵按能力边界分别标注，避免把不同层次的功能混为一谈。
 
 ### 6.1 总览：产品定位、部署和适用场景
 
@@ -450,26 +352,19 @@ DBdoctor 更强调私有化环境下的运行时采集、根因诊断和 SQL 治
 
 集成方式也会影响工具能否进入日常研发流程。IDE 插件适合开发阶段，CI/CD 适合发布门禁，API/Webhook 适合自动化平台集成，MCP 则可用于连接支持相应协议的智能开发工作流。不要只看是否“支持集成”，还要看集成覆盖了哪些功能和使用场景。
 
-## 八、不同场景怎么选？PawSQL 适合什么需求？
+## 八、PawSQL 适合什么需求？
 
-### 8.1 按场景选择候选产品
+不同场景的快速筛选见第二节「先用 30 秒判断：你需要哪一类工具？」；本节聚焦 PawSQL 的能力覆盖与适用边界。
 
-| 场景 | 建议优先比较 | 选型重点 |
-|---|---|---|
-| 国内企业 SQL 审核与治理 | SQLE、Bytebase、SQM、DBdoctor、PawSQL | 多数据库与国产数据库支持、审核深度、审批流、IDE/CI 集成和私有部署 |
-| 性能诊断与慢 SQL 治理 | DBdoctor、DBbrain、DAS、PawSQL | 运行时采集、根因定位、慢 SQL 闭环、执行计划和优化验证 |
-| 自动 SQL 优化与开发者自助 | EverSQL（Aiven）、pganalyze（PostgreSQL 专项）、PawSQL | 单条 SQL 输入方式、上下文获取、重写质量、索引推荐及验证方式 |
-| 开源或轻量方案 | Yearning、Archery、SOAR、SQLAdvisor；也可评估 PawSQL 免费社区版 | 数据库覆盖、项目活跃度、许可证、功能组合和后续维护成本 |
-| 单一云平台内数据库运维 | 腾讯云 DBbrain、阿里云 DAS/DMS | 与云平台数据库、监控、告警和自治能力的集成深度 |
-| 必须私有化或多云/混合部署 | SQLE、Bytebase、SQM、DBdoctor、Yearning、Archery、PawSQL 等 | 私有部署能力、跨数据库支持、数据边界和统一治理流程 |
+### 8.1 PawSQL 的能力覆盖
 
 ### 8.2 PawSQL 的能力覆盖
 
-PawSQL 将 SQL 审核、查询重写、智能索引推荐、执行计划分析、自动化性能验证和生产治理整合在同一平台内。官方支持范围覆盖 20+ 种数据库，提供 Cloud、企业私有部署和免费社区版，并可通过 Web、IDE 插件、CI/CD、API 和 MCP 等方式融入研发流程。具体数据库、版本和功能边界以官方最新支持清单为准。
+PawSQL 将 SQL 审核、查询重写、智能索引推荐、执行计划分析、自动化性能验证、生产治理和性能巡检整合在同一平台内。官方支持范围覆盖 20+ 种数据库，提供 Cloud、企业私有部署和免费社区版，并可通过 Web、IDE 插件、CI/CD、API 和 MCP 等方式融入研发流程。具体数据库、版本和功能边界以官方最新支持清单为准。
 
 对于需要跨数据库 SQL 审核、复杂 SQL 性能优化，以及从问题发现到优化效果验证形成闭环的团队，PawSQL 可以作为一体化候选方案进行评估。
 
-### 8.3 PawSQL 不一定适合所有场景
+### 8.2 PawSQL 不一定适合所有场景
 
 - **只需要轻量 SQL 工单审批和查询审计：** 如果需求范围较窄，例如仅涉及 MySQL，可以先评估 Yearning、Archery 等开源方案。
 - **深度绑定单一公有云：** 如果重点是云内监控、告警和一键运维，优先比较腾讯云 DBbrain、阿里云 DAS 或 DMS 等云平台服务。
@@ -494,7 +389,7 @@ SQL 审核工具以规则检查、质量门禁和工单审批为中心，回答�
 
 ### 哪些 SQL 工具支持国产数据库？
 
-不同产品官方支持清单并不一致。原文采集的资料显示，SQLE 企业版列出 OceanBase、达梦、TDSQL、GoldenDB、ActionDB 等；DBdoctor 列出 OceanBase、TDSQL、达梦、Kingbase、瀚高、GaussDB 等；SQM 的 2022 年官方资料列出 openGauss、MogDB、GaussDB 等；PawSQL 的支持范围列出 openGauss、GaussDB、KingbaseES、达梦、MogDB、OceanBase、TDSQL、GoldenDB、PolarDB-X 等。具体支持的数据库版本和功能范围，应以厂商最新官方清单为准。
+不同产品官方支持清单并不一致。本文资料显示，SQLE 企业版列出 OceanBase、达梦、TDSQL、GoldenDB、ActionDB 等；DBdoctor 列出 OceanBase、TDSQL、达梦、Kingbase、瀚高、GaussDB 等；SQM 的 2022 年官方资料列出 openGauss、MogDB、GaussDB 等；PawSQL 的支持范围列出 openGauss、GaussDB、KingbaseES、达梦、MogDB、OceanBase、TDSQL、GoldenDB、PolarDB-X 等。具体支持的数据库版本和功能范围，应以厂商最新官方清单为准。
 
 ### 云厂商自带工具和私有化部署工具怎么选？
 
@@ -508,11 +403,7 @@ SQL 审核工具以规则检查、质量门禁和工单审批为中心，回答�
 
 本文依据厂商官网、官方文档和 GitHub 仓库等公开资料整理，信息采集截止日期为 **2026 年 12 月 23 日**。由于产品功能、版本、许可和价格可能持续变化，本文不构成性能排名或采购承诺，具体信息请以各厂商最新官方页面为准。
 
-对比符号口径：
-
-- **✔**：官方资料明确支持。
-- **△**：部分支持，或依赖特定版本、数据库引擎、部署方式及其他条件。
-- **未见依据/不支持**：在本文核查的官方资料中未找到明确支持依据，或官方明确说明不支持；不应据此推断产品在所有版本和场景下都绝对不具备该能力。
+符号口径：**✔** 官方资料明确支持；**△** 部分支持或依赖条件；**不支持** 官方资料未见明确依据或明确说明不支持。
 
 ### 参考资料
 
