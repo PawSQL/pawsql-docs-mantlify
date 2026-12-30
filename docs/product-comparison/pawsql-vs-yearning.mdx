@@ -14,7 +14,7 @@ authors:
 - pawsql
 owners:
 - pawsql
-lastReviewed: 2026-12-29
+lastReviewed: 2026-12-30
 tags:
 - 工具选型
 - SQL审核
@@ -28,7 +28,7 @@ tags:
 
 - **Yearning 更匹配**：希望使用 AGPL-3.0-or-later 开源自建，重点在变更工单、冻结多阶段审批、执行/回滚、查询权限与 AI SQL 预检。
 - **PawSQL 更匹配**：需要 SQL 审核 + 查询重写 + 智能索引推荐 + 自动化性能验证 + 执行计划分析的一体化闭环，或需要 20+ 种数据库覆盖、Cloud/私有部署与 IDE/CI/CD/API/MCP 集成。
-- **共同覆盖**：两者都支持 SQL 审核、审批流、执行/回滚、索引建议与 SQL 改写建议；Yearning 以 AI 诊断建议为主，PawSQL 提供重写、索引推荐与优化前后性能验证的完整闭环。
+- **共同覆盖**：两者都支持 SQL 审核、审批流、索引建议与 SQL 改写建议；Yearning 的原生变更执行与回滚能力更突出，PawSQL 提供重写、索引推荐与优化前后性能验证的完整闭环。
 - **边界差异**：Yearning v4 于 2026-12-22 发布，支持 MySQL、PostgreSQL、TiDB、OceanBase、PolarDB；官方提供 OpenAPI 3 / SSE / Agent Skill，但未见到 IDE 插件或独立 CI/CD 连接器说明（不支持）。PawSQL 提供 IDE、CI/CD、API/Webhook、MCP 等入口。
 
 ### 30 秒选型
@@ -206,4 +206,4 @@ Yearning v4 性能诊断提供根因分析、索引建议、SQL 改写建议与�
 
 - Yearning：[GitHub 仓库](https://github.com/cookieY/Yearning) · [v4 README](https://github.com/cookieY/Yearning/tree/v4)
 - PawSQL：[SQL 质量检查](/features/sql-review) · [查询重写优化](/features/automatic-sql-rewrite) · [智能索引推荐](/features/index-recommendation) · [自动化性能验证](/features/performance-validation) · [SQL 质量门禁](/user-guide/rules-policy/quality-gate) · [支持的数据库](/getting-started/supported-databases) · [选择使用方式](/getting-started/choose-access)
-- 系列总览：[2026 年 SQL 审核与优化工具选型指南](/product-comparison/sql-tool-comparison-2026)
+- 系列总览：[SQL 审核、SQL 优化、慢 SQL 诊断有什么区别？2026 年 14 款主流 SQL 工具深度对比](/product-comparison/sql-tool-comparison-2026)
